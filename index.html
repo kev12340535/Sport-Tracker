@@ -41,6 +41,12 @@ h1{font-size:22px;margin:0;letter-spacing:-.5px}
 .stat-label{color:var(--muted);font-size:11px}
 .stat-number{font-size:23px;font-weight:850;margin-top:5px;letter-spacing:-.5px}
 .stat-sub{font-size:10px;color:var(--muted);margin-top:3px}
+.lifetime-title{font-size:14px;font-weight:800;margin:3px 0 10px}
+.lifetime-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:18px}
+.lifetime-stat{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:12px;min-width:0}
+.lifetime-name{font-size:11px;color:var(--muted);overflow-wrap:anywhere}
+.lifetime-number{font-size:21px;font-weight:850;margin-top:5px;color:var(--green);overflow-wrap:anywhere}
+.lifetime-sub{font-size:10px;color:var(--muted);margin-top:3px}
 .tabs{display:flex;gap:5px;margin:19px 0 17px;background:#111820;padding:5px;border-radius:14px}
 .tab{flex:1;background:transparent;border:0;color:var(--muted);border-radius:10px;padding:10px 2px;font-size:11px;font-weight:700}
 .tab.active{background:#27343e;color:var(--green)}
@@ -69,9 +75,9 @@ input:focus{border-color:var(--green)}
 .exercise-progress{height:7px;background:#28323d;border-radius:10px;overflow:hidden;margin-top:14px}
 .exercise-progress>div{height:100%;border-radius:10px;background:var(--red)}
 .exercise-progress>div.done{background:var(--green)}
-.exercise-footer{margin-top:11px;flex-wrap:wrap}
+.exercise-footer{margin-top:11px}
 .status{font-size:11px;font-weight:750}.status.done{color:var(--green)}.status.open{color:var(--red)}
-.small-actions{display:flex;gap:6px;flex-wrap:wrap}
+.small-actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 .small-btn{background:transparent;border:1px solid var(--border);border-radius:9px;color:var(--muted);padding:7px 9px;font-size:11px}
 .primary-btn{width:100%;border:0;background:linear-gradient(135deg,#28d879,#16ae67);color:#052d1b;font-weight:850;padding:15px;border-radius:15px;font-size:14px;margin-top:7px}
 .secondary-btn{width:100%;border:1px solid var(--border);background:var(--panel);color:var(--text);padding:13px;border-radius:14px;font-size:13px;font-weight:700;margin-top:9px}
@@ -106,7 +112,7 @@ input:focus{border-color:var(--green)}
 .empty{text-align:center;color:var(--muted);font-size:12px;padding:20px 8px}
 .danger{color:var(--red)}.hidden{display:none!important}
 .reminder{background:rgba(76,156,255,.1);border:1px solid #315d8c;border-radius:13px;padding:12px;margin-bottom:12px;font-size:12px;color:#b9d8ff}
-@media(min-width:600px){.app{padding-top:28px}.grid{grid-template-columns:repeat(4,1fr)}}
+@media(min-width:600px){.app{padding-top:28px}.grid{grid-template-columns:repeat(4,1fr)}.lifetime-grid{grid-template-columns:repeat(4,1fr)}}
 </style>
 </head>
 <body>
@@ -130,6 +136,9 @@ input:focus{border-color:var(--green)}
  <div class="stat"><div class="stat-label">Ziele heute</div><div class="stat-number" id="goalCount">0/3</div><div class="stat-sub">Übungen erledigt</div></div>
  <div class="stat"><div class="stat-label">Beste Serie</div><div class="stat-number" id="bestStreak">0</div><div class="stat-sub">Tage am Stück</div></div>
 </div>
+
+<div class="lifetime-title">Deine Gesamtzahlen je Übung</div>
+<div class="lifetime-grid" id="exerciseLifetimeStats"></div>
 
 <div class="tabs">
  <button class="tab active" data-tab="training">Training</button>
@@ -303,6 +312,19 @@ function renderHeader(){
  document.getElementById("todayTotal").textContent=total.toLocaleString("de-DE");
  document.getElementById("allTotal").textContent=allTotal().toLocaleString("de-DE");
  document.getElementById("goalCount").textContent=doneGoals(t)+"/"+data.exercises.length;
+
+ // Lebenslange Gesamtzahlen jeder einzelnen Übung
+ let lifetime=document.getElementById("exerciseLifetimeStats");
+ lifetime.innerHTML="";
+ data.exercises.forEach(ex=>{
+  let box=document.createElement("div");
+  box.className="lifetime-stat";
+  box.innerHTML=`
+   <div class="lifetime-name">${esc(ex.name)}</div>
+   <div class="lifetime-number">${exerciseTotal(ex.id).toLocaleString("de-DE")}</div>
+   <div class="lifetime-sub">Wiederholungen insgesamt</div>`;
+  lifetime.appendChild(box);
+ });
  save();
 }
 function renderTraining(){
@@ -318,13 +340,23 @@ function renderTraining(){
   let n=count(selectedDate,ex.id),g=target(ex),ok=n>=g,p=Math.min(100,n/g*100);
   let card=document.createElement("div");card.className="exercise-card";
   card.innerHTML=`
-   <div class="exercise-head"><div><div class="exercise-name">${esc(ex.name)}</div><div class="exercise-target">Tagesziel: ${g.toLocaleString("de-DE")}</div></div><div class="exercise-total">Gesamt<strong>${exerciseTotal(ex.id).toLocaleString("de-DE")}</strong></div></div>
+   <div class="exercise-head"><div><div class="exercise-name">${esc(ex.name)}</div><div class="exercise-target">Tagesziel: ${g.toLocaleString("de-DE")}</div></div><div class="exercise-total">Dieser Tag<strong>${n.toLocaleString("de-DE")}</strong></div></div>
    <div class="exercise-number-row"><div class="exercise-number ${ok?"done":"not-done"}">${n.toLocaleString("de-DE")} <span>/ ${g.toLocaleString("de-DE")}</span></div><div class="counter-buttons"><button class="counter-btn" data-a="minus">−</button><button class="counter-btn plus" data-a="plus">+</button></div></div>
    <div class="exercise-progress"><div class="${ok?"done":""}" style="width:${p}%"></div></div>
    <div class="exercise-footer"><div class="status ${ok?"done":"open"}">${ok?"✓ Tagesziel erreicht":(g-n).toLocaleString("de-DE")+" noch offen"}</div><div class="small-actions"><button class="small-btn" data-a="goal">Ziel ändern</button><button class="small-btn" data-a="edit">Bearbeiten</button><button class="small-btn" data-a="manual">Zahl</button></div></div>`;
   card.querySelector('[data-a="plus"]').onclick=()=>{setCount(selectedDate,ex.id,n+1);updateDayStatus(selectedDate);render();};
   card.querySelector('[data-a="minus"]').onclick=()=>{setCount(selectedDate,ex.id,n-1);updateDayStatus(selectedDate);render();};
-  card.querySelector('[data-a="goal"]').onclick=()=>goalModal(ex);
+  card.querySelector('[data-a="goal"]').onclick=()=>{
+   openModal("Tagesziel ändern",`
+    <div class="notice">${esc(ex.name)}</div>
+    <label class="field-label">Neues Tagesziel</label>
+    <input id="newGoalValue" type="number" min="1" step="1" value="${g}">
+   `,()=>{
+    let value=Math.floor(Number(document.getElementById("newGoalValue").value));
+    if(!Number.isFinite(value)||value<1){alert("Bitte eine gültige Zielanzahl eingeben.");return;}
+    ex.target=value;updateDayStatus(selectedDate);save();closeModal();render();
+   });
+  };
   card.querySelector('[data-a="edit"]').onclick=()=>exerciseModal(ex);
   card.querySelector('[data-a="manual"]').onclick=()=>countModal(ex);
   list.appendChild(card);
@@ -334,28 +366,6 @@ function renderTraining(){
   b.onclick=()=>{if(confirm("Möchtest du heute als Ruhetag markieren?")){data.dayStatus[selectedDate]="rest";save();render();}};
   list.appendChild(b);
  }
-}
-function goalModal(ex){
- let current=target(ex);
- openModal("Tagesziel ändern",`
-  <div class="notice">${esc(ex.name)}</div>
-  <label class="field-label">Neues Tagesziel</label>
-  <input id="newGoalValue" type="number" min="1" step="1" inputmode="numeric" value="${current}">
-  <div class="notice">Dein neues Ziel wird für diese Übung dauerhaft gespeichert.</div>
- `,()=>{
-  let input=document.getElementById("newGoalValue");
-  let value=Math.floor(Number(input.value));
-  if(!Number.isFinite(value)||value<1){
-   alert("Bitte eine gültige Zielanzahl größer als 0 eingeben.");
-   input.focus();
-   return;
-  }
-  ex.target=value;
-  updateDayStatus(selectedDate);
-  save();
-  closeModal();
-  render();
- });
 }
 function updateDayStatus(day){
  if(data.dayStatus[day]==="rest")delete data.dayStatus[day];
@@ -429,12 +439,8 @@ function renderStats(){
 function renderSettings(){
  let box=document.getElementById("goalSettings");box.innerHTML="";
  data.exercises.forEach(ex=>{
-  let w=document.createElement("div");w.style.marginTop="13px";w.innerHTML=`<label class="field-label">${esc(ex.name)} – Tagesziel</label><div style="display:flex;gap:8px"><input type="number" min="1" step="1" value="${target(ex)}"><button class="small-btn">Speichern</button></div>`;
-  w.querySelector("button").onclick=()=>{
-   let n=Math.floor(Number(w.querySelector("input").value));
-   if(!Number.isFinite(n)||n<1)return alert("Bitte ein gültiges Ziel eingeben.");
-   ex.target=n;updateDayStatus(selectedDate);save();render();
-  };
+  let w=document.createElement("div");w.style.marginTop="13px";w.innerHTML=`<label class="field-label">${esc(ex.name)} – Tagesziel</label><div style="display:flex;gap:8px"><input type="number" min="1" value="${target(ex)}"><button class="small-btn">Speichern</button></div>`;
+  w.querySelector("button").onclick=()=>{let n=Math.floor(Number(w.querySelector("input").value));if(!n||n<1)return alert("Bitte ein gültiges Ziel eingeben.");ex.target=n;save();render();};
   box.appendChild(w);
  });
  document.getElementById("reminderTime").value=data.reminderTime||"";
@@ -443,7 +449,7 @@ function exerciseModal(ex=null){
  let isNew=!ex;
  openModal(isNew?"Neue Übung":"Übung bearbeiten",`<label class="field-label">Name der Übung</label><input id="exName" maxlength="35" placeholder="z. B. Planks" value="${ex?esc(ex.name):""}"><label class="field-label">Tagesziel</label><input id="exTarget" type="number" min="1" value="${ex?target(ex):100}">${!isNew?'<button class="secondary-btn danger" id="deleteExercise">Übung entfernen</button>':""}`,()=>{
   let name=document.getElementById("exName").value.trim(),n=Math.floor(Number(document.getElementById("exTarget").value));
-  if(!name||!Number.isFinite(n)||n<1)return alert("Bitte Namen und gültiges Tagesziel eingeben.");
+  if(!name||!n||n<1)return alert("Bitte Namen und gültiges Tagesziel eingeben.");
   if(isNew)data.exercises.push({id:"ex_"+Date.now(),name,target:n});else{ex.name=name;ex.target=n;}
   save();closeModal();render();
  });
@@ -498,9 +504,9 @@ document.getElementById("modalCancel").onclick=closeModal;
 document.getElementById("modalSave").onclick=()=>{if(modalAction)modalAction();};
 document.getElementById("modalBackdrop").onclick=e=>{if(e.target.id==="modalBackdrop")closeModal();};
 document.getElementById("addExerciseBtn").onclick=()=>exerciseModal();
-document.getElementById("selectedDate").onchange=e=>{if(e.target.value){selectedDate=e.target.value;renderTraining();}};
-document.getElementById("prevDay").onclick=()=>{selectedDate=shift(selectedDate,-1);renderTraining();};
-document.getElementById("nextDay").onclick=()=>{selectedDate=shift(selectedDate,1);renderTraining();};
+document.getElementById("selectedDate").onchange=e=>{if(e.target.value){selectedDate=e.target.value;render();}};
+document.getElementById("prevDay").onclick=()=>{selectedDate=shift(selectedDate,-1);render();};
+document.getElementById("nextDay").onclick=()=>{selectedDate=shift(selectedDate,1);render();};
 document.getElementById("prevMonth").onclick=()=>{monthDate.setMonth(monthDate.getMonth()-1);renderCalendar();};
 document.getElementById("nextMonth").onclick=()=>{monthDate.setMonth(monthDate.getMonth()+1);renderCalendar();};
 document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{
