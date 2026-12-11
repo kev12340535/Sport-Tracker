@@ -4,598 +4,535 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#000000">
+<meta name="theme-color" content="#090d12">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Sport Tracker">
 <title>Sport Tracker</title>
 <style>
 :root{
- --bg:#000;--card:#171719;--card2:#222225;--line:#303034;
- --text:#f5f5f7;--muted:#929298;--green:#30d158;
- --red:#ff453a;--gold:#ffcc00;--blue:#0a84ff;
+ --bg:#090d12;--panel:#141b23;--panel2:#1b2530;--border:#293541;
+ --text:#f3f6fa;--muted:#8d9aa8;--green:#28d879;--red:#ff5265;
+ --blue:#4c9cff;--yellow:#ffc857;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{
- margin:0;background:var(--bg);color:var(--text);
- font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",Arial,sans-serif;
- padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
-}
+body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:env(safe-area-inset-top) 0 calc(30px + env(safe-area-inset-bottom))}
 button,input{font:inherit}
-button{border:0;cursor:pointer}
-.app{max-width:700px;margin:auto;min-height:100vh;padding-bottom:35px}
-header{
- padding:18px 16px 12px;position:sticky;top:0;z-index:10;
- background:rgba(0,0,0,.96);backdrop-filter:blur(20px);
- border-bottom:1px solid var(--line)
-}
-.headerTop{display:flex;justify-content:space-between;align-items:center}
-h1{font-size:25px;margin:0;font-weight:800;letter-spacing:-.7px}
-.dateLabel{font-size:12px;color:var(--muted);margin-top:4px}
-.streak{
- background:#25251d;color:var(--gold);padding:9px 12px;
- border-radius:12px;font-size:13px;font-weight:700
-}
-.summary{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:15px}
-.summaryCard{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:12px}
-.summaryLabel{font-size:11px;color:var(--muted)}
-.summaryValue{font-size:23px;font-weight:800;margin-top:4px}
-.progress{height:7px;background:#333;border-radius:20px;margin-top:10px;overflow:hidden}
-.progressFill{height:100%;width:0;background:var(--green);border-radius:20px;transition:.2s}
-.progressText{font-size:11px;color:var(--muted);margin-top:6px}
-nav{display:flex;gap:5px;padding:10px 12px;background:#000;position:sticky;top:116px;z-index:9}
-nav button{flex:1;background:var(--card);color:var(--muted);padding:10px 3px;border-radius:10px;font-size:12px}
-nav button.active{background:#38383d;color:white;font-weight:700}
-main{padding:12px}
-.panel{display:none}.panel.active{display:block}
-.sectionTitle{font-size:18px;font-weight:800;margin:8px 2px 12px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:11px}
-.exerciseTop{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.exerciseName{font-size:17px;font-weight:750}
-.exerciseTarget{font-size:12px;color:var(--muted)}
-.exerciseNumber{font-size:30px;font-weight:850;margin:10px 0 7px}
-.exerciseNumber.done{color:var(--green)}
-.exerciseNumber.notdone{color:var(--red)}
-.exerciseControls{display:flex;align-items:center;gap:8px}
-.exerciseControls button{width:43px;height:42px;border-radius:12px;background:var(--card2);color:white;font-size:22px}
-.exerciseControls input{
- min-width:0;flex:1;width:100%;height:42px;text-align:center;
- background:#080808;border:1px solid #444;border-radius:11px;color:white;font-size:18px
-}
-.smallButton{background:#303035;color:white;padding:8px 11px;border-radius:9px;font-size:12px}
-.dateControls{display:flex;align-items:center;gap:8px;margin-bottom:13px}
-.dateControls button{background:var(--card2);color:white;border-radius:10px;padding:10px 14px}
-.dateControls input{flex:1;min-width:0;background:var(--card);border:1px solid var(--line);color:white;border-radius:10px;padding:10px;font-size:14px}
-.actionRow{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
-.primary{background:var(--green);color:#000;font-weight:750;padding:12px 15px;border-radius:11px}
-.secondary{background:var(--card2);color:white;padding:12px 15px;border-radius:11px}
-.danger{background:#4a201f;color:#ff8b83;padding:10px 13px;border-radius:10px}
-input[type=number],input[type=text]{color:white}
-.empty{text-align:center;color:var(--muted);padding:25px 10px}
-.calendarGrid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
-.calendarDay{
- min-height:43px;background:var(--card);border-radius:9px;
- display:flex;align-items:center;justify-content:center;flex-direction:column;
- font-size:12px;color:white;border:1px solid transparent
-}
-.calendarDay small{font-size:9px;color:inherit}
-.calendarDay.green{background:#153b23;color:#7bed98}
-.calendarDay.gold{background:#463b12;color:#ffdc63}
-.calendarDay.blue{background:#102e4c;color:#79bdff}
-.calendarDay.red{background:#481d1b;color:#ff8b83}
-.calendarDay.selected{border:2px solid white}
-.weekdays{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;color:var(--muted);font-size:11px;margin:12px 0 7px}
-.statGrid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
-.statBox{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px}
-.statBox strong{display:block;font-size:22px;margin-top:5px}
-.statBox span{font-size:11px;color:var(--muted)}
-.historyRow{display:flex;justify-content:space-between;padding:11px 2px;border-bottom:1px solid var(--line);font-size:13px}
-.settingRow{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:10px 0}
-.settingRow input{width:85px;background:#080808;border:1px solid #444;border-radius:9px;padding:9px;color:white;text-align:center}
-.settingRow button{background:var(--card2);color:white;padding:8px 10px;border-radius:8px}
-input[type=file]{display:none}
-.notice{font-size:12px;color:var(--muted);line-height:1.5}
-.modal{
- display:none;position:fixed;inset:0;background:#000c;z-index:30;
- align-items:center;justify-content:center;padding:20px
-}
-.modal.show{display:flex}
-.modalBox{background:#202024;border:1px solid #444;border-radius:18px;padding:18px;width:100%;max-width:400px}
-.modalBox h3{margin:0 0 12px}
-.modalBox input{width:100%;padding:12px;background:#080808;border:1px solid #444;border-radius:10px;margin:7px 0;color:white}
-.modalActions{display:flex;gap:8px;margin-top:12px}
-.modalActions button{flex:1}
-@media(min-width:600px){main{padding:18px}.summary{gap:12px}}
+button{cursor:pointer}
+.app{max-width:650px;margin:auto;padding:18px 16px 35px}
+.header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+.brand{display:flex;align-items:center;gap:11px}
+.logo{width:43px;height:43px;border-radius:14px;background:linear-gradient(145deg,#29e58a,#0c9d5a);display:flex;align-items:center;justify-content:center;color:#062b19;font-size:23px;font-weight:900}
+h1{font-size:22px;margin:0;letter-spacing:-.5px}
+.subtitle{color:var(--muted);font-size:12px;margin-top:3px}
+.date-pill{background:var(--panel);border:1px solid var(--border);color:var(--muted);padding:9px 11px;border-radius:12px;font-size:12px}
+.hero{background:linear-gradient(135deg,#142c25,#14221f 60%,#17232d);border:1px solid #24523d;border-radius:21px;padding:18px;margin-bottom:15px}
+.hero-top{display:flex;justify-content:space-between;align-items:center}
+.hero-label{color:#b6d9c7;font-size:13px}
+.streak{font-size:34px;font-weight:900;margin-top:7px}
+.streak small{font-size:14px;color:#b6d9c7;font-weight:600}
+.flame{font-size:36px}
+.hero-note{font-size:12px;color:#b6d9c7;margin-top:5px}
+.track{height:9px;background:rgba(255,255,255,.1);border-radius:20px;overflow:hidden;margin-top:16px}
+.fill{height:100%;width:0;background:var(--green);border-radius:20px;transition:width .2s}
+.caption{display:flex;justify-content:space-between;color:#b6d9c7;font-size:11px;margin-top:8px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:18px}
+.stat{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:13px}
+.stat-label{color:var(--muted);font-size:11px}
+.stat-number{font-size:23px;font-weight:850;margin-top:5px;letter-spacing:-.5px}
+.stat-sub{font-size:10px;color:var(--muted);margin-top:3px}
+.tabs{display:flex;gap:5px;margin:19px 0 17px;background:#111820;padding:5px;border-radius:14px}
+.tab{flex:1;background:transparent;border:0;color:var(--muted);border-radius:10px;padding:10px 2px;font-size:11px;font-weight:700}
+.tab.active{background:#27343e;color:var(--green)}
+.view{display:none}.view.active{display:block}
+.section-title{font-size:17px;font-weight:800;margin:23px 0 12px}
+.card,.exercise-card{background:var(--panel);border:1px solid var(--border);border-radius:18px;padding:15px;margin-bottom:12px}
+.field-label{display:block;font-size:11px;color:var(--muted);margin:12px 0 6px}
+input{background:#0e151d;color:var(--text);border:1px solid var(--border);border-radius:11px;padding:12px;width:100%;outline:none;min-width:0}
+input:focus{border-color:var(--green)}
+.date-controls{display:flex;gap:8px;align-items:center}
+.date-controls input{flex:1}
+.date-controls button{background:var(--panel2);border:1px solid var(--border);color:var(--text);padding:11px 14px;border-radius:11px}
+.notice{font-size:11px;color:var(--muted);line-height:1.5;margin-top:9px}
+.exercise-head,.exercise-number-row,.exercise-footer{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.exercise-name{font-size:16px;font-weight:800}
+.exercise-target{color:var(--muted);font-size:11px;margin-top:4px}
+.exercise-total{text-align:right;color:var(--muted);font-size:10px}
+.exercise-total strong{display:block;color:var(--text);font-size:15px;margin-top:3px}
+.exercise-number-row{margin-top:16px}
+.exercise-number{font-size:34px;font-weight:900;letter-spacing:-1px}
+.exercise-number.done{color:var(--green)}.exercise-number.not-done{color:var(--red)}
+.exercise-number span{color:var(--muted);font-size:14px;font-weight:600}
+.counter-buttons{display:flex;gap:8px}
+.counter-btn{width:43px;height:43px;border:1px solid var(--border);border-radius:13px;background:var(--panel2);color:var(--text);font-size:23px;font-weight:700}
+.counter-btn.plus{background:rgba(40,216,121,.12);border-color:#276b4a;color:var(--green)}
+.exercise-progress{height:7px;background:#28323d;border-radius:10px;overflow:hidden;margin-top:14px}
+.exercise-progress>div{height:100%;border-radius:10px;background:var(--red)}
+.exercise-progress>div.done{background:var(--green)}
+.exercise-footer{margin-top:11px;flex-wrap:wrap}
+.status{font-size:11px;font-weight:750}.status.done{color:var(--green)}.status.open{color:var(--red)}
+.small-actions{display:flex;gap:6px;flex-wrap:wrap}
+.small-btn{background:transparent;border:1px solid var(--border);border-radius:9px;color:var(--muted);padding:7px 9px;font-size:11px}
+.primary-btn{width:100%;border:0;background:linear-gradient(135deg,#28d879,#16ae67);color:#052d1b;font-weight:850;padding:15px;border-radius:15px;font-size:14px;margin-top:7px}
+.secondary-btn{width:100%;border:1px solid var(--border);background:var(--panel);color:var(--text);padding:13px;border-radius:14px;font-size:13px;font-weight:700;margin-top:9px}
+.history-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--border)}
+.history-row:last-child{border-bottom:0}
+.history-date{font-size:13px;font-weight:750}.history-detail{font-size:10px;color:var(--muted);margin-top:4px}
+.history-total{text-align:right;font-weight:850;font-size:16px}.history-total small{display:block;color:var(--muted);font-weight:500;font-size:10px;margin-top:3px}
+.best-day{border:1px solid #725b24;background:rgba(255,200,87,.08);border-radius:16px;padding:14px;margin-bottom:13px}
+.best-day-title{color:var(--yellow);font-size:12px;font-weight:800}.best-day-number{font-size:25px;font-weight:900;margin-top:7px}.best-day-sub{color:var(--muted);font-size:11px;margin-top:3px}
+.chart-bars{display:flex;align-items:flex-end;gap:7px;height:135px;padding-top:12px}
+.chart-column{flex:1;display:flex;flex-direction:column;align-items:center;height:100%;justify-content:flex-end;gap:6px;min-width:0}
+.chart-bar{width:100%;max-width:32px;min-height:3px;background:#315a49;border-radius:6px 6px 2px 2px}
+.chart-bar.over{background:var(--green)}.chart-label,.chart-value{color:var(--muted);font-size:9px}
+.calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;text-align:center}
+.cal-head{font-size:10px;color:var(--muted);padding:5px 0}
+.cal-day{aspect-ratio:1;border-radius:9px;background:#202a34;display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--muted);border:1px solid transparent}
+.cal-day.done{background:rgba(40,216,121,.18);color:var(--green);border-color:#276b4a}
+.cal-day.rest{background:rgba(76,156,255,.15);color:var(--blue)}
+.cal-day.missed{background:rgba(255,82,101,.15);color:var(--red)}
+.cal-day.over{background:rgba(255,200,87,.17);color:var(--yellow);border-color:#725b24}
+.cal-day.today{outline:2px solid #fff;outline-offset:1px}
+.legend{display:flex;flex-wrap:wrap;gap:12px;margin-top:12px;color:var(--muted);font-size:10px}
+.legend span{display:flex;align-items:center;gap:5px}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+.modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.76);display:none;align-items:flex-end;justify-content:center;z-index:20}
+.modal-backdrop.show{display:flex}
+.modal{width:100%;max-width:650px;background:#17212b;border:1px solid var(--border);border-radius:23px 23px 0 0;padding:22px 18px calc(25px + env(safe-area-inset-bottom));max-height:90vh;overflow-y:auto}
+.modal h2{font-size:19px;margin:0 0 12px}
+.modal-actions{display:flex;gap:9px;margin-top:18px}.modal-actions button{flex:1}
+.option-btn{width:100%;text-align:left;background:var(--panel2);border:1px solid var(--border);color:var(--text);padding:14px;border-radius:13px;margin-top:9px}
+.option-btn strong{display:block;font-size:13px}.option-btn small{display:block;color:var(--muted);margin-top:4px;font-size:10px}
+.empty{text-align:center;color:var(--muted);font-size:12px;padding:20px 8px}
+.danger{color:var(--red)}.hidden{display:none!important}
+.reminder{background:rgba(76,156,255,.1);border:1px solid #315d8c;border-radius:13px;padding:12px;margin-bottom:12px;font-size:12px;color:#b9d8ff}
+@media(min-width:600px){.app{padding-top:28px}.grid{grid-template-columns:repeat(4,1fr)}}
 </style>
 </head>
 <body>
 <div class="app">
-<header>
- <div class="headerTop">
-  <div>
-   <h1>Sport Tracker</h1>
-   <div class="dateLabel" id="todayLabel"></div>
-  </div>
-  <div class="streak">🔥 <span id="streakNumber">0</span> Tage</div>
- </div>
- <div class="summary">
-  <div class="summaryCard">
-   <div class="summaryLabel" id="daySummaryLabel">Ausgewählter Tag</div>
-   <div class="summaryValue" id="todayTotal">0</div>
-   <div class="progress"><div class="progressFill" id="dailyProgress"></div></div>
-   <div class="progressText" id="dailyProgressText">0 % erreicht</div>
-  </div>
-  <div class="summaryCard">
-   <div class="summaryLabel">Alle Wiederholungen</div>
-   <div class="summaryValue" id="allTotal">0</div>
-   <div class="progressText">Bestwert: <span id="bestStreak">0</span> Tage in Folge</div>
-  </div>
- </div>
+<header class="header">
+ <div class="brand"><div class="logo">S</div><div><h1>Sport Tracker</h1><div class="subtitle">Jeden Tag ein bisschen stärker.</div></div></div>
+ <div class="date-pill" id="todayLabel"></div>
 </header>
 
-<nav>
- <button class="active" data-tab="training">Training</button>
- <button data-tab="calendar">Kalender</button>
- <button data-tab="stats">Statistik</button>
- <button data-tab="settings">Mehr</button>
-</nav>
+<div id="reminderNotice"></div>
 
-<main>
-<section class="panel active" id="training">
- <div class="sectionTitle">Dein Training</div>
- <div class="dateControls">
-  <button id="prevDay">‹</button>
-  <input type="date" id="selectedDate">
-  <button id="nextDay">›</button>
- </div>
- <div id="exerciseList"></div>
- <div class="actionRow">
-  <button class="primary" id="restButton">Ruhetag eintragen</button>
-  <button class="secondary" id="clearDayButton">Tag zurücksetzen</button>
- </div>
- <div class="notice" id="dayMessage"></div>
-</section>
-
-<section class="panel" id="calendar">
- <div class="sectionTitle">Trainingskalender</div>
- <div class="dateControls">
-  <button id="prevMonth">‹</button>
-  <div id="monthLabel" style="flex:1;text-align:center;font-weight:700"></div>
-  <button id="nextMonth">›</button>
- </div>
- <div class="weekdays"><span>Mo</span><span>Di</span><span>Mi</span><span>Do</span><span>Fr</span><span>Sa</span><span>So</span></div>
- <div class="calendarGrid" id="calendarGrid"></div>
- <div class="notice" style="margin-top:14px">
-  🟢 Ziel erreicht · 🟡 Ziel übertroffen · 🔵 Ruhetag · 🔴 Training verpasst
- </div>
-</section>
-
-<section class="panel" id="stats">
- <div class="sectionTitle">Deine Statistiken</div>
- <div class="statGrid">
-  <div class="statBox"><span>Gesamtwiederholungen</span><strong id="statTotal">0</strong></div>
-  <div class="statBox"><span>Trainingstage</span><strong id="statDays">0</strong></div>
-  <div class="statBox"><span>Aktuelle Serie</span><strong id="statStreak">0</strong></div>
-  <div class="statBox"><span>Bester Serie</span><strong id="statBest">0</strong></div>
-  <div class="statBox"><span>Durchschnitt pro Tag</span><strong id="statAverage">0</strong></div>
-  <div class="statBox"><span>Übertroffene Ziele</span><strong id="statBonus">0</strong></div>
- </div>
- <div class="sectionTitle" style="margin-top:22px">Übersicht nach Übungen</div>
- <div id="exerciseStats"></div>
- <div class="sectionTitle" style="margin-top:22px">Letzte Trainingstage</div>
- <div class="card" id="historyList"></div>
-</section>
-
-<section class="panel" id="settings">
- <div class="sectionTitle">Einstellungen</div>
- <div class="card">
-  <div style="font-weight:750;margin-bottom:12px">Tägliche Ziele</div>
-  <div id="targetSettings"></div>
- </div>
- <div class="card">
-  <div style="font-weight:750;margin-bottom:12px">Eigene Übung hinzufügen</div>
-  <input id="newExerciseName" type="text" placeholder="Name der Übung" style="width:100%;padding:12px;background:#080808;border:1px solid #444;border-radius:10px">
-  <input id="newExerciseTarget" type="number" min="1" value="50" placeholder="Tagesziel" style="width:100%;padding:12px;background:#080808;border:1px solid #444;border-radius:10px;margin-top:8px">
-  <button class="primary" id="addExercise" style="width:100%;margin-top:9px">Übung hinzufügen</button>
- </div>
- <div class="card">
-  <div style="font-weight:750;margin-bottom:8px">Datensicherung</div>
-  <p class="notice">Sichere deine Trainingsdaten regelmäßig als JSON-Datei. Du kannst sie später wieder importieren.</p>
-  <div class="actionRow">
-   <button class="primary" id="exportJson">Backup erstellen</button>
-   <button class="secondary" id="importButton">Backup laden</button>
-   <input type="file" id="importFile" accept=".json,application/json">
-   <button class="secondary" id="exportCsv">CSV exportieren</button>
-  </div>
- </div>
- <div class="card">
-  <div style="font-weight:750;margin-bottom:8px">Erinnerung</div>
-  <div class="settingRow">
-   <span>Tägliche Erinnerung</span>
-   <input type="time" id="reminderTime" style="width:115px">
-  </div>
-  <button class="secondary" id="saveReminder">Uhrzeit speichern</button>
-  <p class="notice">Die Erinnerung wird geprüft, wenn du die App öffnest. Für zuverlässige Push-Erinnerungen wäre später eine separate Benachrichtigungslösung nötig.</p>
- </div>
-</section>
-</main>
+<div class="hero">
+ <div class="hero-top"><div><div class="hero-label">Deine aktuelle Serie</div><div class="streak"><span id="streakNumber">0</span> <small>Tage</small></div><div class="hero-note" id="streakText"></div></div><div class="flame">🔥</div></div>
+ <div class="track"><div class="fill" id="dailyProgress"></div></div>
+ <div class="caption"><span>Tagesfortschritt</span><span id="dailyProgressText">0 %</span></div>
 </div>
 
-<div class="modal" id="missedModal">
- <div class="modalBox">
-  <h3 id="missedTitle">Fehlenden Tag nachtragen</h3>
-  <p class="notice" id="missedDescription"></p>
-  <div id="missedInputs"></div>
-  <div class="modalActions">
-   <button class="secondary" id="missedRest">Ruhetag</button>
-   <button class="danger" id="missedSkip">Verpasst</button>
-   <button class="primary" id="missedSave">Speichern</button>
+<div class="grid">
+ <div class="stat"><div class="stat-label">Heute insgesamt</div><div class="stat-number" id="todayTotal">0</div><div class="stat-sub">Wiederholungen</div></div>
+ <div class="stat"><div class="stat-label">Gesamt geschafft</div><div class="stat-number" id="allTotal">0</div><div class="stat-sub">Alle Übungen zusammen</div></div>
+ <div class="stat"><div class="stat-label">Ziele heute</div><div class="stat-number" id="goalCount">0/3</div><div class="stat-sub">Übungen erledigt</div></div>
+ <div class="stat"><div class="stat-label">Beste Serie</div><div class="stat-number" id="bestStreak">0</div><div class="stat-sub">Tage am Stück</div></div>
+</div>
+
+<div class="tabs">
+ <button class="tab active" data-tab="training">Training</button>
+ <button class="tab" data-tab="history">Kalender</button>
+ <button class="tab" data-tab="stats">Statistik</button>
+ <button class="tab" data-tab="settings">Mehr</button>
+</div>
+
+<section class="view active" id="view-training">
+ <div class="section-title">Dein Training</div>
+ <div class="card">
+  <div class="field-label" style="margin-top:0">Trainingstag auswählen</div>
+  <div class="date-controls"><button id="prevDay">‹</button><input type="date" id="selectedDate"><button id="nextDay">›</button></div>
+  <div class="notice">Vergangene Tage kannst du jederzeit bearbeiten.</div>
+ </div>
+ <div id="exerciseList"></div>
+ <button class="primary-btn" id="addExerciseBtn">＋ Weitere Übung hinzufügen</button>
+ <div class="notice" style="text-align:center">Mit + und − schnell zählen oder über „Zahl“ einen Wert direkt eintragen.</div>
+</section>
+
+<section class="view" id="view-history">
+ <div class="section-title">Dein Trainingskalender</div>
+ <div class="card">
+  <div class="date-controls"><button id="prevMonth">‹</button><strong id="monthTitle" style="flex:1;text-align:center"></strong><button id="nextMonth">›</button></div>
+  <div class="calendar" id="calendar" style="margin-top:12px"></div>
+  <div class="legend">
+   <span><i class="dot" style="background:var(--green)"></i> Geschafft</span>
+   <span><i class="dot" style="background:var(--yellow)"></i> Bonus</span>
+   <span><i class="dot" style="background:var(--blue)"></i> Ruhetag</span>
+   <span><i class="dot" style="background:var(--red)"></i> Verpasst</span>
   </div>
+ </div>
+ <div id="bestDayBox"></div>
+ <div class="card"><strong style="font-size:13px">Letzte 7 Tage</strong><div class="chart-bars" id="weeklyChart"></div></div>
+ <div class="card"><strong style="font-size:13px">Vergangene Trainingstage</strong><div id="historyList"></div></div>
+</section>
+
+<section class="view" id="view-stats">
+ <div class="section-title">Deine Gesamtstatistik</div>
+ <div class="grid">
+  <div class="stat"><div class="stat-label">Alle Wiederholungen</div><div class="stat-number" id="statAll">0</div></div>
+  <div class="stat"><div class="stat-label">Trainingstage</div><div class="stat-number" id="trainingDays">0</div></div>
+  <div class="stat"><div class="stat-label">Geschaffte Ziele</div><div class="stat-number" id="completedGoals">0</div></div>
+  <div class="stat"><div class="stat-label">Ø pro Trainingstag</div><div class="stat-number" id="dailyAverage">0</div></div>
+ </div>
+ <div class="section-title">Wochenvergleich</div><div class="card" id="weekCompare"></div>
+ <div class="section-title">Persönliche Rekorde</div><div class="card" id="records"></div>
+ <div class="section-title">Leistung je Übung</div><div class="card" id="exerciseTotals"></div>
+ <div class="section-title">Meilensteine</div><div class="card" id="milestones"></div>
+ <div class="section-title">Besonders fleißige Tage</div><div class="card" id="topDays"></div>
+</section>
+
+<section class="view" id="view-settings">
+ <div class="section-title">Einstellungen & Daten</div>
+ <div class="card"><strong style="font-size:14px">Deine Trainingsziele</strong><div class="notice">Das Tagesziel kannst du für jede Übung einzeln festlegen.</div><div id="goalSettings"></div></div>
+ <div class="card">
+  <strong style="font-size:14px">Trainingserinnerung</strong>
+  <div class="notice">Die App zeigt dir beim Öffnen eine Erinnerung, wenn deine gewählte Uhrzeit erreicht ist. Eine zuverlässige Hintergrundbenachrichtigung ohne Server ist auf dem iPhone nicht garantiert.</div>
+  <label class="field-label">Erinnerungszeit</label><input type="time" id="reminderTime">
+  <button class="secondary-btn" id="saveReminder">Erinnerung speichern</button>
+ </div>
+ <div class="card">
+  <strong style="font-size:14px">Datensicherung</strong>
+  <div class="notice">Sichere deine Daten regelmäßig als JSON-Datei.</div>
+  <button class="secondary-btn" id="exportBtn">Daten sichern (JSON)</button>
+  <button class="secondary-btn" id="importBtn">Daten wiederherstellen</button>
+  <input type="file" id="importFile" accept=".json,application/json" class="hidden">
+  <button class="secondary-btn" id="csvBtn">Statistik als CSV exportieren</button>
+ </div>
+ <div class="card"><strong style="font-size:14px">Speicherung</strong><div class="notice">Deine Daten werden lokal auf diesem Gerät gespeichert. Erstelle regelmäßig eine Sicherung.</div><button class="secondary-btn danger" id="resetBtn">Alle Trainingsdaten löschen</button></div>
+</section>
+</div>
+
+<div class="modal-backdrop" id="modalBackdrop">
+ <div class="modal">
+  <h2 id="modalTitle">Eingabe</h2>
+  <div id="modalContent"></div>
+  <div class="modal-actions"><button class="secondary-btn" id="modalCancel">Abbrechen</button><button class="primary-btn" id="modalSave" style="margin:0">Speichern</button></div>
  </div>
 </div>
 
 <script>
+(() => {
 "use strict";
-
-const KEY="sport_tracker_iphone_v3";
-
-const defaultExercises=[
+const KEY="sport_tracker_iphone_v2";
+const defaults=[
  {id:"pushups",name:"Liegestütze",target:100},
  {id:"squats",name:"Kniebeugen",target:100},
  {id:"situps",name:"Sit-ups",target:100}
 ];
-
-function freshData(){
- return {
-  exercises:defaultExercises.map(e=>({...e})),
-  days:{},
-  reminderTime:""
- };
+const todayKey=()=>dateKey(new Date());
+function dateKey(d){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;}
+function parseDate(k){let [y,m,d]=k.split("-").map(Number);return new Date(y,m-1,d);}
+function shift(k,n){let d=parseDate(k);d.setDate(d.getDate()+n);return dateKey(d);}
+function fmt(k,opt={weekday:"short",day:"2-digit",month:"2-digit",year:"numeric"}){return parseDate(k).toLocaleDateString("de-DE",opt);}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function load(){
+ try{
+  let x=JSON.parse(localStorage.getItem(KEY));
+  if(x&&Array.isArray(x.exercises)&&x.days)return x;
+  let old=JSON.parse(localStorage.getItem("sport_tracker_iphone_v1"));
+  if(old&&Array.isArray(old.exercises)&&old.days){
+   old.reviewedThrough=old.reviewedThrough||todayKey();
+   old.dayStatus=old.dayStatus||{};
+   old.reminderTime=old.reminderTime||"";
+   return old;
+  }
+ }catch(e){}
+ return {exercises:defaults.map(x=>({...x})),days:{},dayStatus:{},reviewedThrough:todayKey(),bestStreak:0,reminderTime:""};
 }
-
-let data;
-try{
- data=JSON.parse(localStorage.getItem(KEY))||freshData();
-}catch(e){data=freshData()}
-
-if(!Array.isArray(data.exercises)||!data.days)data=freshData();
-let selectedDate=localDateKey(new Date());
-let calendarDate=new Date();
-let missedQueue=[];
-
-function localDateKey(d){
- const y=d.getFullYear();
- const m=String(d.getMonth()+1).padStart(2,"0");
- const day=String(d.getDate()).padStart(2,"0");
- return `${y}-${m}-${day}`;
+let data=load();
+data.dayStatus=data.dayStatus||{};
+data.days=data.days||{};
+data.exercises=data.exercises||defaults.map(x=>({...x}));
+let selectedDate=todayKey(),monthDate=new Date(),modalAction=null,reviewQueue=[];
+function save(){try{localStorage.setItem(KEY,JSON.stringify(data));}catch(e){alert("Speichern nicht möglich. Bitte Daten sichern und Speicherplatz prüfen.");}}
+function target(ex){return Math.max(1,Number(ex.target)||100);}
+function count(day,id){return Math.max(0,Number(data.days[day]?.[id])||0);}
+function setCount(day,id,n){data.days[day]=data.days[day]||{};data.days[day][id]=Math.max(0,Math.floor(Number(n)||0));}
+function dayTotal(day){return data.exercises.reduce((s,e)=>s+count(day,e.id),0);}
+function dayTarget(){return data.exercises.reduce((s,e)=>s+target(e),0);}
+function allTotal(){return Object.values(data.days).reduce((s,d)=>s+Object.values(d).reduce((a,v)=>a+(Number(v)||0),0),0);}
+function exerciseTotal(id){return Object.values(data.days).reduce((s,d)=>s+(Number(d[id])||0),0);}
+function goalsDone(day){return data.exercises.length>0&&data.exercises.every(e=>count(day,e.id)>=target(e));}
+function doneGoals(day){return data.exercises.filter(e=>count(day,e.id)>=target(e)).length;}
+function status(day){
+ let saved=data.dayStatus[day];
+ if(saved==="rest"||saved==="missed")return saved;
+ if(saved==="done")return "done";
+ if(goalsDone(day))return "done";
+ return dayTotal(day)>0?"partial":"none";
 }
-function dateFromKey(key){
- const [y,m,d]=key.split("-").map(Number);
- return new Date(y,m-1,d);
-}
-function addDays(key,n){
- const d=dateFromKey(key);
- d.setDate(d.getDate()+n);
- return localDateKey(d);
-}
-function save(){
- localStorage.setItem(KEY,JSON.stringify(data));
-}
-function ensureDay(day){
- if(!data.days[day])data.days[day]={};
- return data.days[day];
-}
-function count(day,id){
- return Math.max(0,Number(data.days[day]?.[id])||0);
-}
-function target(ex){
- return Math.max(1,Number(ex.target)||1);
-}
-function setCount(day,id,value){
- ensureDay(day)[id]=Math.max(0,Math.floor(Number(value)||0));
- save();
-}
-function dayTotal(day){
- return data.exercises.reduce((s,e)=>s+count(day,e.id),0);
-}
-function dayTarget(){
- return data.exercises.reduce((s,e)=>s+target(e),0);
-}
-function goalsDone(day){
- return data.exercises.length>0&&data.exercises.every(e=>count(day,e.id)>=target(e));
-}
-function doneGoals(day){
- return data.exercises.filter(e=>count(day,e.id)>=target(e)).length;
-}
-function hasTraining(day){
- return data.exercises.some(e=>count(day,e.id)>0);
-}
-function isRest(day){
- return data.days[day]?.__rest===true;
-}
-function isMissed(day){
- return data.days[day]?.__missed===true;
-}
-function allTotal(){
- return Object.values(data.days).reduce((sum,day)=>{
-  return sum+data.exercises.reduce((s,e)=>s+(Number(day[e.id])||0),0);
- },0);
-}
-function trainingDates(){
- return Object.keys(data.days).filter(d=>hasTraining(d)&&goalsDone(d)).sort();
-}
+function recordedDays(){return Object.keys(data.days).filter(k=>dayTotal(k)>0);}
 function streakInfo(){
- const today=localDateKey(new Date());
- let current=0,best=0,run=0;
- const start=Object.keys(data.days).sort()[0];
- if(!start)return {current:0,best:0};
- let d=start;
- while(d<=today){
-  if(goalsDone(d)){run++;best=Math.max(best,run)}
-  else if(isRest(d)){/* Ruhetag erhält die Serie */}
-  else{run=0}
-  d=addDays(d,1);
+ let keys=Object.keys(data.dayStatus).sort();
+ let best=0,run=0,prev=null;
+ for(let k of keys){
+  let s=status(k);
+  if(s==="rest")continue;
+  if(s==="done"){run=prev&&shift(prev,1)===k?run+1:1;best=Math.max(best,run);prev=k;}
+  else if(s==="missed"||s==="partial"){run=0;prev=null;}
  }
- current=run;
- return {current,best};
+ let cur=0,k=todayKey();
+ while(k>="2000-01-01"){
+  let s=status(k);
+  if(s==="rest"){k=shift(k,-1);continue;}
+  if(s==="done"){cur++;k=shift(k,-1);continue;}
+  break;
+ }
+ data.bestStreak=Math.max(Number(data.bestStreak)||0,best);
+ return {current:cur,best:data.bestStreak};
 }
-
+function openModal(title,html,action){
+ document.getElementById("modalTitle").textContent=title;
+ document.getElementById("modalContent").innerHTML=html;
+ modalAction=action;document.getElementById("modalBackdrop").classList.add("show");
+}
+function closeModal(){document.getElementById("modalBackdrop").classList.remove("show");modalAction=null;}
+function render(){
+ renderHeader();renderTraining();renderCalendar();renderHistory();renderStats();renderSettings();checkReminder();
+}
 function renderHeader(){
- const total=dayTotal(selectedDate);
- const goal=dayTarget();
- const pct=goal?Math.min(100,total/goal*100):0;
- const st=streakInfo();
- document.getElementById("todayLabel").textContent=
-  dateFromKey(selectedDate).toLocaleDateString("de-DE",{weekday:"long",day:"2-digit",month:"long",year:"numeric"});
- document.getElementById("daySummaryLabel").textContent=
-  selectedDate===localDateKey(new Date())?"Heute insgesamt":"Ausgewählter Tag";
- document.getElementById("todayTotal").textContent=total.toLocaleString("de-DE");
- document.getElementById("allTotal").textContent=allTotal().toLocaleString("de-DE");
- document.getElementById("dailyProgress").style.width=pct+"%";
- document.getElementById("dailyProgressText").textContent=
-  `${Math.round(pct)} % · ${doneGoals(selectedDate)}/${data.exercises.length} Ziele`;
+ let t=todayKey(),st=streakInfo(),total=dayTotal(t),goal=dayTarget();
+ let pct=goal?Math.min(100,total/goal*100):0;
+ document.getElementById("todayLabel").textContent=new Date().toLocaleDateString("de-DE",{weekday:"short",day:"2-digit",month:"short"});
  document.getElementById("streakNumber").textContent=st.current;
  document.getElementById("bestStreak").textContent=st.best;
+ document.getElementById("streakText").textContent=goalsDone(t)?"Stark! Alle Ziele für heute geschafft.":st.current?"Deine Serie läuft – bleib dran!":"Starte heute deine Serie!";
+ document.getElementById("dailyProgress").style.width=pct+"%";
+ document.getElementById("dailyProgressText").textContent=Math.round(pct)+"%";
+ document.getElementById("todayTotal").textContent=total.toLocaleString("de-DE");
+ document.getElementById("allTotal").textContent=allTotal().toLocaleString("de-DE");
+ document.getElementById("goalCount").textContent=doneGoals(t)+"/"+data.exercises.length;
+ save();
 }
 function renderTraining(){
- const list=document.getElementById("exerciseList");
- list.innerHTML="";
+ document.getElementById("selectedDate").value=selectedDate;
+ let list=document.getElementById("exerciseList");list.innerHTML="";
+ let dayStatus=status(selectedDate);
+ if(dayStatus==="rest"){
+  let b=document.createElement("div");b.className="card";
+  b.innerHTML='<strong style="color:var(--blue)">☁ Ruhetag</strong><div class="notice">Dieser Tag ist als Ruhetag markiert. Du kannst die Markierung jederzeit ändern.</div><button class="secondary-btn" id="undoRest">Ruhetag aufheben</button>';
+  list.appendChild(b);b.querySelector("button").onclick=()=>{delete data.dayStatus[selectedDate];save();render();};
+ }
  data.exercises.forEach(ex=>{
-  const value=count(selectedDate,ex.id);
-  const done=value>=target(ex);
-  const card=document.createElement("div");
-  card.className="card";
+  let n=count(selectedDate,ex.id),g=target(ex),ok=n>=g,p=Math.min(100,n/g*100);
+  let card=document.createElement("div");card.className="exercise-card";
   card.innerHTML=`
-   <div class="exerciseTop">
-    <div class="exerciseName">${escapeHtml(ex.name)}</div>
-    <div class="exerciseTarget">Ziel: ${target(ex)}</div>
-   </div>
-   <div class="exerciseNumber ${done?"done":"notdone"}">${value.toLocaleString("de-DE")} <span style="font-size:13px;color:var(--muted);font-weight:500">Wiederholungen</span></div>
-   <div class="exerciseControls">
-    <button class="minus">−</button>
-    <input type="number" min="0" inputmode="numeric" value="${value}">
-    <button class="plus">+</button>
-   </div>
-   <div style="font-size:11px;color:var(--muted);margin-top:9px">${done?"✓ Tagesziel erreicht":"Noch "+Math.max(0,target(ex)-value)+" bis zum Tagesziel"}</div>`;
-  const input=card.querySelector("input");
-  card.querySelector(".minus").onclick=()=>setCount(selectedDate,ex.id,value-1),render();
-  card.querySelector(".plus").onclick=()=>setCount(selectedDate,ex.id,value+1),render();
-  input.onchange=()=>{
-   setCount(selectedDate,ex.id,input.value);
-   render();
-  };
+   <div class="exercise-head"><div><div class="exercise-name">${esc(ex.name)}</div><div class="exercise-target">Tagesziel: ${g.toLocaleString("de-DE")}</div></div><div class="exercise-total">Gesamt<strong>${exerciseTotal(ex.id).toLocaleString("de-DE")}</strong></div></div>
+   <div class="exercise-number-row"><div class="exercise-number ${ok?"done":"not-done"}">${n.toLocaleString("de-DE")} <span>/ ${g.toLocaleString("de-DE")}</span></div><div class="counter-buttons"><button class="counter-btn" data-a="minus">−</button><button class="counter-btn plus" data-a="plus">+</button></div></div>
+   <div class="exercise-progress"><div class="${ok?"done":""}" style="width:${p}%"></div></div>
+   <div class="exercise-footer"><div class="status ${ok?"done":"open"}">${ok?"✓ Tagesziel erreicht":(g-n).toLocaleString("de-DE")+" noch offen"}</div><div class="small-actions"><button class="small-btn" data-a="goal">Ziel ändern</button><button class="small-btn" data-a="edit">Bearbeiten</button><button class="small-btn" data-a="manual">Zahl</button></div></div>`;
+  card.querySelector('[data-a="plus"]').onclick=()=>{setCount(selectedDate,ex.id,n+1);updateDayStatus(selectedDate);render();};
+  card.querySelector('[data-a="minus"]').onclick=()=>{setCount(selectedDate,ex.id,n-1);updateDayStatus(selectedDate);render();};
+  card.querySelector('[data-a="goal"]').onclick=()=>goalModal(ex);
+  card.querySelector('[data-a="edit"]').onclick=()=>exerciseModal(ex);
+  card.querySelector('[data-a="manual"]').onclick=()=>countModal(ex);
   list.appendChild(card);
  });
- const message=document.getElementById("dayMessage");
- if(isRest(selectedDate))message.textContent="🔵 Dieser Tag ist als Ruhetag eingetragen.";
- else if(isMissed(selectedDate))message.textContent="🔴 Dieser Tag wurde als verpasst markiert.";
- else if(goalsDone(selectedDate))message.textContent="🎉 Alle Tagesziele erreicht!";
- else message.textContent="Du kannst deine Wiederholungen für diesen Tag jederzeit eintragen oder ändern.";
+ if(selectedDate===todayKey()&&dayStatus!=="rest"){
+  let b=document.createElement("button");b.className="secondary-btn";b.textContent="☁ Heute als Ruhetag markieren";
+  b.onclick=()=>{if(confirm("Möchtest du heute als Ruhetag markieren?")){data.dayStatus[selectedDate]="rest";save();render();}};
+  list.appendChild(b);
+ }
+}
+function goalModal(ex){
+ let current=target(ex);
+ openModal("Tagesziel ändern",`
+  <div class="notice">${esc(ex.name)}</div>
+  <label class="field-label">Neues Tagesziel</label>
+  <input id="newGoalValue" type="number" min="1" step="1" inputmode="numeric" value="${current}">
+  <div class="notice">Dein neues Ziel wird für diese Übung dauerhaft gespeichert.</div>
+ `,()=>{
+  let input=document.getElementById("newGoalValue");
+  let value=Math.floor(Number(input.value));
+  if(!Number.isFinite(value)||value<1){
+   alert("Bitte eine gültige Zielanzahl größer als 0 eingeben.");
+   input.focus();
+   return;
+  }
+  ex.target=value;
+  updateDayStatus(selectedDate);
+  save();
+  closeModal();
+  render();
+ });
+}
+function updateDayStatus(day){
+ if(data.dayStatus[day]==="rest")delete data.dayStatus[day];
+ if(goalsDone(day))data.dayStatus[day]="done";
+ else if(dayTotal(day)>0)data.dayStatus[day]="partial";
+ else if(data.dayStatus[day]==="partial"||data.dayStatus[day]==="done")delete data.dayStatus[day];
+ save();
 }
 function renderCalendar(){
- const y=calendarDate.getFullYear(),m=calendarDate.getMonth();
- document.getElementById("monthLabel").textContent=calendarDate.toLocaleDateString("de-DE",{month:"long",year:"numeric"});
- const grid=document.getElementById("calendarGrid");
- grid.innerHTML="";
- const first=new Date(y,m,1);
+ let y=monthDate.getFullYear(),m=monthDate.getMonth(),first=new Date(y,m,1),last=new Date(y,m+1,0);
+ document.getElementById("monthTitle").textContent=first.toLocaleDateString("de-DE",{month:"long",year:"numeric"});
+ let el=document.getElementById("calendar");el.innerHTML="";
+ ["Mo","Di","Mi","Do","Fr","Sa","So"].forEach(x=>{let h=document.createElement("div");h.className="cal-head";h.textContent=x;el.appendChild(h);});
  let offset=(first.getDay()+6)%7;
- for(let i=0;i<offset;i++){
-  const blank=document.createElement("div");grid.appendChild(blank);
+ for(let i=0;i<offset;i++){let blank=document.createElement("div");el.appendChild(blank);}
+ for(let d=1;d<=last.getDate();d++){
+  let key=dateKey(new Date(y,m,d)),s=status(key),v=document.createElement("button");
+  v.className="cal-day";
+  if(s==="done")v.classList.add(dayTotal(key)>dayTarget()?"over":"done");
+  if(s==="rest")v.classList.add("rest");
+  if(s==="missed"||s==="partial")v.classList.add("missed");
+  if(key===todayKey())v.classList.add("today");
+  v.textContent=d;v.title=key+" · "+s;
+  v.onclick=()=>{selectedDate=key;document.querySelector('[data-tab="training"]').click();};
+  el.appendChild(v);
  }
- const days=new Date(y,m+1,0).getDate();
- for(let n=1;n<=days;n++){
-  const d=localDateKey(new Date(y,m,n));
-  const el=document.createElement("button");
-  el.className="calendarDay";
-  let cls="";
-  if(isRest(d))cls="blue";
-  else if(isMissed(d))cls="red";
-  else if(goalsDone(d)){
-   cls=dayTotal(d)>dayTarget()?"gold":"green";
-  }else if(d<localDateKey(new Date())&&!hasTraining(d))cls="red";
-  if(d===selectedDate)cls+=" selected";
-  el.className+=" "+cls;
-  el.innerHTML=`${n}<small>${hasTraining(d)?dayTotal(d):isRest(d)?"Ruhe":""}</small>`;
-  el.onclick=()=>{selectedDate=d;document.getElementById("selectedDate").value=d;render();showTab("training")};
-  grid.appendChild(el);
- }
+}
+function renderHistory(){
+ let dates=recordedDays().sort((a,b)=>b.localeCompare(a));
+ let best=dates.map(k=>({key:k,total:dayTotal(k),target:dayTarget()})).sort((a,b)=>b.total-a.total)[0];
+ document.getElementById("bestDayBox").innerHTML=best?`<div class="best-day"><div class="best-day-title">🏆 Dein fleißigster Trainingstag</div><div class="best-day-number">${best.total.toLocaleString("de-DE")} Wiederholungen</div><div class="best-day-sub">${fmt(best.key)} · Tagesziel: ${best.target.toLocaleString("de-DE")}</div></div>`:"";
+ let chart=document.getElementById("weeklyChart");chart.innerHTML="";
+ let week=[];for(let i=6;i>=0;i--){let k=shift(todayKey(),-i);week.push({key:k,total:dayTotal(k),target:dayTarget()});}
+ let max=Math.max(1,...week.map(x=>x.total),...week.map(x=>x.target));
+ week.forEach(x=>{let c=document.createElement("div");c.className="chart-column";c.innerHTML=`<div class="chart-value">${x.total||""}</div><div class="chart-bar ${x.total>x.target?"over":""}" style="height:${Math.max(3,x.total/max*95)}px"></div><div class="chart-label">${fmt(x.key,{weekday:"short"}).replace(".","")}</div>`;chart.appendChild(c);});
+ let h=document.getElementById("historyList");h.innerHTML="";
+ let allKeys=[...new Set([...dates,...Object.keys(data.dayStatus)])].sort((a,b)=>b.localeCompare(a));
+ if(!allKeys.length){h.innerHTML='<div class="empty">Noch keine Trainingstage vorhanden.</div>';return;}
+ allKeys.slice(0,40).forEach(k=>{
+  let s=status(k),label=s==="done"?"✓ Ziele geschafft":s==="rest"?"☁ Ruhetag":s==="missed"?"✕ Verpasst":s==="partial"?"Teilweise":"Noch offen";
+  let r=document.createElement("div");r.className="history-row";
+  r.innerHTML=`<div><div class="history-date">${fmt(k)}</div><div class="history-detail">${label}</div></div><div class="history-total">${dayTotal(k).toLocaleString("de-DE")}<small>Wiederholungen</small></div>`;
+  h.appendChild(r);
+ });
 }
 function renderStats(){
- const total=allTotal();
- const days=Object.keys(data.days).filter(d=>hasTraining(d)).length;
- const st=streakInfo();
- const bonus=Object.keys(data.days).filter(d=>goalsDone(d)&&dayTotal(d)>dayTarget()).length;
- document.getElementById("statTotal").textContent=total.toLocaleString("de-DE");
- document.getElementById("statDays").textContent=days;
- document.getElementById("statStreak").textContent=st.current;
- document.getElementById("statBest").textContent=st.best;
- document.getElementById("statAverage").textContent=days?Math.round(total/days):0;
- document.getElementById("statBonus").textContent=bonus;
- const exStats=document.getElementById("exerciseStats");
- exStats.innerHTML="";
- data.exercises.forEach(e=>{
-  const sum=Object.values(data.days).reduce((s,d)=>s+(Number(d[e.id])||0),0);
-  const box=document.createElement("div");
-  box.className="historyRow";
-  box.innerHTML=`<span>${escapeHtml(e.name)}</span><strong>${sum.toLocaleString("de-DE")}</strong>`;
-  exStats.appendChild(box);
+ let dates=recordedDays(),total=allTotal();
+ document.getElementById("statAll").textContent=total.toLocaleString("de-DE");
+ document.getElementById("trainingDays").textContent=dates.length;
+ document.getElementById("completedGoals").textContent=dates.reduce((s,k)=>s+doneGoals(k),0);
+ document.getElementById("dailyAverage").textContent=dates.length?Math.round(total/dates.length).toLocaleString("de-DE"):"0";
+ function sumRange(end,days){let s=0;for(let i=0;i<days;i++)s+=dayTotal(shift(end,-i));return s;}
+ let thisWeek=sumRange(todayKey(),7),lastWeek=sumRange(shift(todayKey(),-7),7);
+ let diff=lastWeek?Math.round((thisWeek-lastWeek)/lastWeek*100):null;
+ document.getElementById("weekCompare").innerHTML=`<div class="history-row"><div><div class="history-date">Diese Woche</div><div class="history-detail">Letzte 7 Tage</div></div><div class="history-total">${thisWeek.toLocaleString("de-DE")}<small>Wiederholungen</small></div></div><div class="history-row"><div><div class="history-date">Vorwoche</div><div class="history-detail">7 Tage davor</div></div><div class="history-total">${lastWeek.toLocaleString("de-DE")}<small>Wiederholungen</small></div></div><div class="notice">${diff===null?"Noch kein Vergleich möglich.":diff>=0?`Du hast ${diff}% mehr geschafft als in der Vorwoche.`:`Du hast ${Math.abs(diff)}% weniger geschafft als in der Vorwoche.`}</div>`;
+ let rec=document.getElementById("records");rec.innerHTML="";
+ data.exercises.forEach(ex=>{
+  let max=0,day="";
+  Object.keys(data.days).forEach(k=>{if(count(k,ex.id)>max){max=count(k,ex.id);day=k;}});
+  let r=document.createElement("div");r.className="history-row";r.innerHTML=`<div><div class="history-date">${esc(ex.name)}</div><div class="history-detail">${day?fmt(day):"Noch kein Rekord"}</div></div><div class="history-total">${max.toLocaleString("de-DE")}<small>Bestwert an einem Tag</small></div>`;rec.appendChild(r);
  });
- const history=document.getElementById("historyList");
- history.innerHTML="";
- Object.keys(data.days).sort().reverse().slice(0,14).forEach(d=>{
-  const row=document.createElement("div");
-  row.className="historyRow";
-  const label=isRest(d)?"Ruhetag":isMissed(d)?"Verpasst":`${dayTotal(d)} Wiederholungen`;
-  row.innerHTML=`<span>${dateFromKey(d).toLocaleDateString("de-DE")}</span><strong>${label}</strong>`;
-  history.appendChild(row);
- });
- if(!history.children.length)history.innerHTML='<div class="empty">Noch keine Trainingstage gespeichert.</div>';
+ let totals=document.getElementById("exerciseTotals");totals.innerHTML="";
+ data.exercises.forEach(ex=>{let r=document.createElement("div");r.className="history-row";r.innerHTML=`<div class="history-date">${esc(ex.name)}</div><div class="history-total">${exerciseTotal(ex.id).toLocaleString("de-DE")}<small>Wiederholungen gesamt</small></div>`;totals.appendChild(r);});
+ let ms=[1000,5000,10000,25000,50000,100000],mil=document.getElementById("milestones");mil.innerHTML="";
+ ms.forEach(n=>{let achieved=total>=n,r=document.createElement("div");r.className="history-row";r.innerHTML=`<div><div class="history-date">${achieved?"🏆":"🔒"} ${n.toLocaleString("de-DE")} Wiederholungen</div><div class="history-detail">${achieved?"Meilenstein erreicht":`${(n-total).toLocaleString("de-DE")} noch bis zum Ziel`}</div></div><div class="history-total" style="color:${achieved?"var(--green)":"var(--muted)"}">${Math.min(100,Math.round(total/n*100))}%</div>`;mil.appendChild(r);});
+ let top=document.getElementById("topDays");
+ let high=dates.map(k=>({k,t:dayTotal(k)})).filter(x=>x.t>dayTarget()).sort((a,b)=>b.t-a.t).slice(0,10);
+ top.innerHTML=high.length?"":'<div class="empty">Noch keine Tage über deinem Tagesziel.</div>';
+ high.forEach(x=>{let r=document.createElement("div");r.className="history-row";r.innerHTML=`<div><div class="history-date">${fmt(x.k)}</div><div class="history-detail">Über deinem Tagesziel</div></div><div class="history-total" style="color:var(--yellow)">${x.t.toLocaleString("de-DE")}<small>Wiederholungen</small></div>`;top.appendChild(r);});
 }
 function renderSettings(){
- const el=document.getElementById("targetSettings");
- el.innerHTML="";
+ let box=document.getElementById("goalSettings");box.innerHTML="";
  data.exercises.forEach(ex=>{
-  const row=document.createElement("div");
-  row.className="settingRow";
-  row.innerHTML=`<span>${escapeHtml(ex.name)}</span><input type="number" min="1" value="${target(ex)}"><button class="delete">Löschen</button>`;
-  row.querySelector("input").onchange=e=>{
-   ex.target=Math.max(1,Number(e.target.value)||1);save();render();
+  let w=document.createElement("div");w.style.marginTop="13px";w.innerHTML=`<label class="field-label">${esc(ex.name)} – Tagesziel</label><div style="display:flex;gap:8px"><input type="number" min="1" step="1" value="${target(ex)}"><button class="small-btn">Speichern</button></div>`;
+  w.querySelector("button").onclick=()=>{
+   let n=Math.floor(Number(w.querySelector("input").value));
+   if(!Number.isFinite(n)||n<1)return alert("Bitte ein gültiges Ziel eingeben.");
+   ex.target=n;updateDayStatus(selectedDate);save();render();
   };
-  row.querySelector(".delete").onclick=()=>{
-   if(!confirm(`Übung "${ex.name}" wirklich löschen?`))return;
-   data.exercises=data.exercises.filter(x=>x.id!==ex.id);
-   save();render();
-  };
-  el.appendChild(row);
+  box.appendChild(w);
+ });
+ document.getElementById("reminderTime").value=data.reminderTime||"";
+}
+function exerciseModal(ex=null){
+ let isNew=!ex;
+ openModal(isNew?"Neue Übung":"Übung bearbeiten",`<label class="field-label">Name der Übung</label><input id="exName" maxlength="35" placeholder="z. B. Planks" value="${ex?esc(ex.name):""}"><label class="field-label">Tagesziel</label><input id="exTarget" type="number" min="1" value="${ex?target(ex):100}">${!isNew?'<button class="secondary-btn danger" id="deleteExercise">Übung entfernen</button>':""}`,()=>{
+  let name=document.getElementById("exName").value.trim(),n=Math.floor(Number(document.getElementById("exTarget").value));
+  if(!name||!Number.isFinite(n)||n<1)return alert("Bitte Namen und gültiges Tagesziel eingeben.");
+  if(isNew)data.exercises.push({id:"ex_"+Date.now(),name,target:n});else{ex.name=name;ex.target=n;}
+  save();closeModal();render();
+ });
+ let del=document.getElementById("deleteExercise");
+ if(del)del.onclick=()=>{if(!confirm("Übung und ihre bisherigen Zähler wirklich entfernen?"))return;data.exercises=data.exercises.filter(x=>x.id!==ex.id);Object.values(data.days).forEach(d=>delete d[ex.id]);save();closeModal();render();};
+}
+function countModal(ex){
+ openModal("Wiederholungen eintragen",`<div class="notice">${esc(ex.name)} am ${fmt(selectedDate)}</div><label class="field-label">Anzahl</label><input id="manualCount" type="number" min="0" value="${count(selectedDate,ex.id)}">`,()=>{
+  let n=Math.floor(Number(document.getElementById("manualCount").value));if(!Number.isFinite(n)||n<0)return alert("Bitte gültige Zahl eingeben.");
+  setCount(selectedDate,ex.id,n);updateDayStatus(selectedDate);closeModal();render();
  });
 }
-function render(){
- document.getElementById("selectedDate").value=selectedDate;
- renderHeader();
- renderTraining();
- renderCalendar();
- renderStats();
- renderSettings();
+function startReview(){
+ let through=data.reviewedThrough||todayKey(),yesterday=shift(todayKey(),-1);
+ if(through>=yesterday)return;
+ reviewQueue=[];let k=shift(through,1);
+ while(k<=yesterday){reviewQueue.push(k);k=shift(k,1);}
+ showNextReview();
 }
-function escapeHtml(s){
- return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-}
-function showTab(name){
- document.querySelectorAll(".panel").forEach(p=>p.classList.remove("active"));
- document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.tab===name));
- document.getElementById(name).classList.add("active");
- if(name==="calendar")renderCalendar();
- if(name==="stats")renderStats();
-}
-document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
-
-document.getElementById("selectedDate").onchange=e=>{
- if(!e.target.value)return;
- selectedDate=e.target.value;
- render();
-};
-document.getElementById("prevDay").onclick=()=>{selectedDate=addDays(selectedDate,-1);render()};
-document.getElementById("nextDay").onclick=()=>{selectedDate=addDays(selectedDate,1);render()};
-document.getElementById("prevMonth").onclick=()=>{calendarDate.setMonth(calendarDate.getMonth()-1);renderCalendar()};
-document.getElementById("nextMonth").onclick=()=>{calendarDate.setMonth(calendarDate.getMonth()+1);renderCalendar()};
-
-document.getElementById("restButton").onclick=()=>{
- const d=ensureDay(selectedDate);
- d.__rest=true;delete d.__missed;
- save();render();
-};
-document.getElementById("clearDayButton").onclick=()=>{
- if(!confirm("Alle Einträge dieses Tages wirklich auf 0 setzen?"))return;
- delete data.days[selectedDate];save();render();
-};
-document.getElementById("addExercise").onclick=()=>{
- const name=document.getElementById("newExerciseName").value.trim();
- const goal=Number(document.getElementById("newExerciseTarget").value);
- if(!name||goal<1){alert("Bitte einen Namen und ein gültiges Tagesziel eingeben.");return}
- data.exercises.push({id:"ex_"+Date.now(),name,target:goal});
- document.getElementById("newExerciseName").value="";
- save();render();
-};
-
-document.getElementById("exportJson").onclick=()=>{
- const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
- downloadBlob(blob,"sport-tracker-backup.json");
-};
-document.getElementById("importButton").onclick=()=>document.getElementById("importFile").click();
-document.getElementById("importFile").onchange=async e=>{
- const file=e.target.files[0];if(!file)return;
- try{
-  const imported=JSON.parse(await file.text());
-  if(!Array.isArray(imported.exercises)||!imported.days)throw new Error();
-  if(!confirm("Das aktuelle Training wird durch das Backup ersetzt. Fortfahren?"))return;
-  data=imported;save();render();alert("Backup erfolgreich geladen.");
- }catch(err){alert("Die Datei ist kein gültiges Sport-Tracker-Backup.")}
- e.target.value="";
-};
-document.getElementById("exportCsv").onclick=()=>{
- const rows=[["Datum","Übung","Wiederholungen","Tagesziel"]];
- Object.keys(data.days).sort().forEach(day=>{
-  data.exercises.forEach(ex=>{
-   rows.push([day,ex.name,count(day,ex.id),target(ex)]);
+function showNextReview(){
+ if(!reviewQueue.length){data.reviewedThrough=shift(todayKey(),-1);save();render();return;}
+ let day=reviewQueue[0];
+ let existing=status(day);
+ if(existing==="done"||existing==="rest"||existing==="missed"){
+  data.reviewedThrough=day;reviewQueue.shift();save();showNextReview();return;
+ }
+ openModal("Tagesrückschau · "+fmt(day,{weekday:"long",day:"2-digit",month:"long"}),`
+  <div class="notice">Du hast die App an diesem Tag nicht geöffnet. Was ist an diesem Tag passiert?</div>
+  <button class="option-btn" id="reviewDone"><strong>✓ Training geschafft</strong><small>Du kannst deine Wiederholungen für jede Übung nachtragen.</small></button>
+  <button class="option-btn" id="reviewRest"><strong>☁ Bewusster Ruhetag</strong><small>Deine Serie pausiert, wird aber nicht unterbrochen.</small></button>
+  <button class="option-btn" id="reviewMissed"><strong>✕ Training nicht geschafft</strong><small>Dieser Tag beendet deine aktuelle Serie.</small></button>
+ `,null);
+ document.getElementById("reviewDone").onclick=()=>{
+  let fields=data.exercises.map(ex=>`<label class="field-label">${esc(ex.name)} (Ziel ${target(ex)})</label><input type="number" min="0" id="review_${ex.id}" value="${count(day,ex.id)}">`).join("");
+  openModal("Training nachtragen",`<div class="notice">${fmt(day)}</div>${fields}`,()=>{
+   data.exercises.forEach(ex=>setCount(day,ex.id,Math.max(0,Number(document.getElementById("review_"+ex.id).value)||0)));
+   data.dayStatus[day]=goalsDone(day)?"done":"missed";
+   finishReview(day);
   });
- });
- const csv="\uFEFF"+rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(";")).join("\n");
- downloadBlob(new Blob([csv],{type:"text/csv;charset=utf-8"}),"sport-tracker.csv");
+ };
+ document.getElementById("reviewRest").onclick=()=>{data.dayStatus[day]="rest";finishReview(day);};
+ document.getElementById("reviewMissed").onclick=()=>{data.dayStatus[day]="missed";finishReview(day);};
+}
+function finishReview(day){data.reviewedThrough=day;save();closeModal();reviewQueue.shift();showNextReview();}
+function checkReminder(){
+ let box=document.getElementById("reminderNotice"),time=data.reminderTime;
+ if(!time){box.innerHTML="";return;}
+ let now=new Date(),current=String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0");
+ box.innerHTML=current>=time&&!goalsDone(todayKey())?'<div class="reminder">⏰ Deine Trainingserinnerung: Zeit für deine Übungen!</div>':"";
+}
+document.getElementById("modalCancel").onclick=closeModal;
+document.getElementById("modalSave").onclick=()=>{if(modalAction)modalAction();};
+document.getElementById("modalBackdrop").onclick=e=>{if(e.target.id==="modalBackdrop")closeModal();};
+document.getElementById("addExerciseBtn").onclick=()=>exerciseModal();
+document.getElementById("selectedDate").onchange=e=>{if(e.target.value){selectedDate=e.target.value;renderTraining();}};
+document.getElementById("prevDay").onclick=()=>{selectedDate=shift(selectedDate,-1);renderTraining();};
+document.getElementById("nextDay").onclick=()=>{selectedDate=shift(selectedDate,1);renderTraining();};
+document.getElementById("prevMonth").onclick=()=>{monthDate.setMonth(monthDate.getMonth()-1);renderCalendar();};
+document.getElementById("nextMonth").onclick=()=>{monthDate.setMonth(monthDate.getMonth()+1);renderCalendar();};
+document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{
+ document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));
+ document.querySelectorAll(".view").forEach(x=>x.classList.remove("active"));
+ b.classList.add("active");document.getElementById("view-"+b.dataset.tab).classList.add("active");render();
+});
+document.getElementById("saveReminder").onclick=()=>{data.reminderTime=document.getElementById("reminderTime").value;save();render();alert("Erinnerungszeit gespeichert. Die Erinnerung erscheint beim Öffnen der App.");};
+function download(blob,name){let url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+document.getElementById("exportBtn").onclick=()=>download(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}),`sport-tracker-backup-${todayKey()}.json`);
+document.getElementById("importBtn").onclick=()=>document.getElementById("importFile").click();
+document.getElementById("importFile").onchange=async e=>{
+ let f=e.target.files[0];if(!f)return;
+ try{let x=JSON.parse(await f.text());if(!x||!Array.isArray(x.exercises)||!x.days)throw Error();
+ if(!confirm("Aktuelle Daten durch die Sicherung ersetzen?"))return;
+ data=x;data.dayStatus=data.dayStatus||{};data.reviewedThrough=data.reviewedThrough||todayKey();save();render();alert("Daten wiederhergestellt.");
+ }catch(err){alert("Die Datei konnte nicht gelesen werden.");}finally{e.target.value="";}
 };
-function downloadBlob(blob,name){
- const url=URL.createObjectURL(blob);
- const a=document.createElement("a");a.href=url;a.download=name;a.click();
- setTimeout(()=>URL.revokeObjectURL(url),1000);
-}
-document.getElementById("saveReminder").onclick=()=>{
- data.reminderTime=document.getElementById("reminderTime").value;
- save();alert("Erinnerungszeit gespeichert.");
+document.getElementById("csvBtn").onclick=()=>{
+ let rows=[["Datum","Übung","Wiederholungen","Tagesziel","Ziel erreicht"]];
+ Object.keys(data.days).sort().forEach(k=>data.exercises.forEach(ex=>rows.push([k,ex.name,count(k,ex.id),target(ex),count(k,ex.id)>=target(ex)?"Ja":"Nein"])));
+ let csv="\uFEFF"+rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(";")).join("\r\n");
+ download(new Blob([csv],{type:"text/csv;charset=utf-8"}),"sport-tracker-statistik.csv");
 };
-document.getElementById("reminderTime").value=data.reminderTime||"";
-
-function checkMissingDays(){
- const today=localDateKey(new Date());
- let d=addDays(today,-1);
- const start=Object.keys(data.days).sort()[0];
- if(!start)return;
- while(d>=start){
-  if(!data.days[d]){
-   missedQueue.push(d);
-  }
-  d=addDays(d,-1);
- }
- missedQueue.reverse();
- askNextMissing();
-}
-function askNextMissing(){
- if(!missedQueue.length)return;
- const day=missedQueue.shift();
- const modal=document.getElementById("missedModal");
- document.getElementById("missedTitle").textContent="Training nachtragen";
- document.getElementById("missedDescription").textContent=
-  "Was ist am "+dateFromKey(day).toLocaleDateString("de-DE")+" passiert?";
- const inputs=document.getElementById("missedInputs");
- inputs.innerHTML="";
- data.exercises.forEach(ex=>{
-  const label=document.createElement("label");
-  label.style.display="block";label.style.fontSize="12px";label.style.marginTop="8px";
-  label.textContent=ex.name;
-  const input=document.createElement("input");
-  input.type="number";input.min="0";input.value="0";input.dataset.id=ex.id;
-  label.appendChild(input);inputs.appendChild(label);
- });
- modal.classList.add("show");
- function finish(mode){
-  const dayData={};
-  if(mode==="rest")dayData.__rest=true;
-  else if(mode==="missed")dayData.__missed=true;
-  else inputs.querySelectorAll("input").forEach(i=>dayData[i.dataset.id]=Math.max(0,Number(i.value)||0));
-  data.days[day]=dayData;save();modal.classList.remove("show");render();askNextMissing();
- }
- document.getElementById("missedRest").onclick=()=>finish("rest");
- document.getElementById("missedSkip").onclick=()=>finish("missed");
- document.getElementById("missedSave").onclick=()=>finish("training");
-}
+document.getElementById("resetBtn").onclick=()=>{
+ if(!confirm("Alle Übungen und Trainingsdaten löschen?"))return;
+ if(!confirm("Wirklich komplett neu anfangen?"))return;
+ data={exercises:defaults.map(x=>({...x})),days:{},dayStatus:{},reviewedThrough:todayKey(),bestStreak:0,reminderTime:""};save();render();
+};
 render();
+startReview();
+})();
 </script>
 </body>
 </html>
