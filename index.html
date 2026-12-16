@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="de">
 <head>
@@ -50,9 +51,24 @@ h1{font-size:21px;margin:0;letter-spacing:-.5px}
 .streak small{font-size:12px;color:#b6d9c7;font-weight:600}
 .flame{font-size:27px}
 .hero-note{font-size:11px;color:#b6d9c7;margin-top:3px}
-.track{height:6px;background:rgba(255,255,255,.1);border-radius:20px;overflow:hidden;margin-top:10px}
+.track{height:7px;background:rgba(255,255,255,.1);border-radius:20px;overflow:hidden;margin-top:10px}
 .fill{height:100%;width:0;background:var(--green);border-radius:20px;transition:width .2s}
 .caption{display:flex;justify-content:space-between;color:#b6d9c7;font-size:10px;margin-top:6px}
+
+.daily-overview{
+ background:var(--panel);border:1px solid var(--border);
+ border-radius:15px;padding:13px;margin-bottom:11px
+}
+.daily-overview-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.daily-overview-head strong{font-size:13px}
+.daily-overview-percent{font-size:19px;font-weight:900;color:var(--green)}
+.daily-exercise{margin-top:11px}
+.daily-exercise-top{display:flex;justify-content:space-between;gap:10px;font-size:11px}
+.daily-exercise-name{font-weight:750}
+.daily-exercise-value{color:var(--muted);white-space:nowrap}
+.daily-exercise-track{height:6px;background:#293541;border-radius:10px;overflow:hidden;margin-top:6px}
+.daily-exercise-fill{height:100%;background:var(--red);border-radius:10px;transition:width .2s}
+.daily-exercise-fill.done{background:var(--green)}
 
 .protein-mini,.water-mini,.creatine-mini{
  display:flex;align-items:center;justify-content:space-between;gap:10px;
@@ -137,11 +153,11 @@ input:focus{border-color:var(--green)}
 .exercise-number.done{color:var(--green)}
 .exercise-number.not-done{color:var(--red)}
 .exercise-number span{color:var(--muted);font-size:14px;font-weight:600}
-.counter-buttons{display:flex;gap:8px}
+.counter-buttons{display:flex;gap:8px;flex-shrink:0}
 .counter-btn{
  width:43px;height:43px;border:1px solid var(--border);
  border-radius:13px;background:var(--panel2);color:var(--text);
- font-size:23px;font-weight:700
+ font-size:23px;font-weight:700;touch-action:manipulation
 }
 .counter-btn.plus{background:rgba(40,216,121,.12);border-color:#276b4a;color:var(--green)}
 .exercise-progress{height:7px;background:#28323d;border-radius:10px;overflow:hidden;margin-top:13px}
@@ -260,7 +276,7 @@ input:focus{border-color:var(--green)}
 
 @media(min-width:600px){
  .app{padding-top:24px}
- .grid{grid-template-columns:repeat(4,1fr)}
+ .grid{grid-template-columns:repeat(3,1fr)}
  .tabs{max-width:650px;left:50%;transform:translateX(-50%);border-radius:15px 15px 0 0}
 }
 </style>
@@ -296,6 +312,15 @@ input:focus{border-color:var(--green)}
   <div class="caption"><span>Tagesfortschritt</span><span id="dailyProgressText">0 %</span></div>
  </div>
 
+ <div class="daily-overview">
+  <div class="daily-overview-head">
+   <strong>Dein Fortschritt heute</strong>
+   <span class="daily-overview-percent" id="overviewPercent">0 %</span>
+  </div>
+  <div id="dailyExerciseProgress"></div>
+  <div class="notice" id="dailyOverviewNote">Noch keine Übung vollständig abgeschlossen.</div>
+ </div>
+
  <div class="protein-mini">
   <div style="flex:1;min-width:0">
    <div class="protein-mini-label">🥛 Eiweiß heute</div>
@@ -327,11 +352,6 @@ input:focus{border-color:var(--green)}
    <div class="stat-sub">Wiederholungen</div>
   </div>
   <div class="stat">
-   <div class="stat-label">Gesamt geschafft</div>
-   <div class="stat-number" id="allTotal">0</div>
-   <div class="stat-sub">Alle Übungen zusammen</div>
-  </div>
-  <div class="stat">
    <div class="stat-label">Ziele heute</div>
    <div class="stat-number" id="goalCount">0/3</div>
    <div class="stat-sub">Übungen erledigt</div>
@@ -340,15 +360,6 @@ input:focus{border-color:var(--green)}
    <div class="stat-label">Beste Serie</div>
    <div class="stat-number" id="bestStreak">0</div>
    <div class="stat-sub">Tage am Stück</div>
-  </div>
- </div>
-
- <div class="card" style="margin-bottom:15px">
-  <strong style="font-size:13px">Deine Gesamtleistungen</strong>
-  <div id="exerciseGrandTotals"></div>
-  <div class="history-row" style="border-top:1px solid var(--border);margin-top:5px">
-   <div class="history-date">Alle Übungen zusammen</div>
-   <div class="history-total" id="grandTotalDisplay">0</div>
   </div>
  </div>
 
@@ -465,12 +476,20 @@ input:focus{border-color:var(--green)}
   <div class="stat"><div class="stat-label">Geschaffte Ziele</div><div class="stat-number" id="completedGoals">0</div></div>
   <div class="stat"><div class="stat-label">Ø pro Trainingstag</div><div class="stat-number" id="dailyAverage">0</div></div>
  </div>
+
+ <div class="section-title">Gesamtleistung je Übung</div>
+ <div class="card">
+  <div id="exerciseTotals"></div>
+  <div class="history-row" style="border-top:1px solid var(--border);margin-top:5px">
+   <div class="history-date">Alle Übungen zusammen</div>
+   <div class="history-total" id="grandTotalDisplay">0</div>
+  </div>
+ </div>
+
  <div class="section-title">Wochenvergleich</div>
  <div class="card" id="weekCompare"></div>
  <div class="section-title">Persönliche Rekorde</div>
  <div class="card" id="records"></div>
- <div class="section-title">Leistung je Übung</div>
- <div class="card" id="exerciseTotals"></div>
  <div class="section-title">Meilensteine</div>
  <div class="card" id="milestones"></div>
  <div class="section-title">Besonders fleißige Tage</div>
@@ -493,8 +512,19 @@ input:focus{border-color:var(--green)}
 
  <div class="card">
   <strong style="font-size:14px">Deine Trainingsziele</strong>
-  <div class="notice">Das Tagesziel kannst du für jede Übung einzeln festlegen.</div>
+  <div class="notice">Lege für jede Übung fest, wie viele Wiederholungen du für 100 % schaffen möchtest.</div>
   <div id="goalSettings"></div>
+ </div>
+
+ <div class="card">
+  <strong style="font-size:14px">Wie viele Übungen zählen für 100 %?</strong>
+  <div class="notice">Standardmäßig müssen alle Übungen vollständig geschafft werden. Du kannst aber auch eine kleinere Anzahl festlegen. Jede gezählte Übung muss dabei ihr eigenes Tagesziel erreichen.</div>
+  <label class="field-label">Benötigte abgeschlossene Übungen</label>
+  <div style="display:flex;gap:8px;align-items:center">
+   <input type="number" id="requiredGoalsInput" min="1" step="1">
+   <button class="small-btn" id="saveRequiredGoals">Speichern</button>
+  </div>
+  <div class="notice" id="requiredGoalsHint"></div>
  </div>
 
  <div class="card">
@@ -600,6 +630,7 @@ function load(){
   dayStatus:{},
   reviewedThrough:todayKey(),
   bestStreak:0,
+  requiredGoals:3,
   proteinTarget:150,
   proteinDays:{},
   waterTarget:2000,
@@ -613,6 +644,7 @@ let data=load();
 data.dayStatus=data.dayStatus||{};
 data.days=data.days||{};
 data.exercises=data.exercises||defaults.map(x=>({...x}));
+data.requiredGoals=Math.max(1,Math.min(data.exercises.length||1,Math.floor(Number(data.requiredGoals)||data.exercises.length||1)));
 data.proteinTarget=Math.max(1,Number(data.proteinTarget)||150);
 data.proteinDays=data.proteinDays||{};
 data.waterTarget=Math.max(1,Number(data.waterTarget)||2000);
@@ -654,18 +686,25 @@ function allTotal(){
 function exerciseTotal(id){
  return Object.values(data.days).reduce((s,d)=>s+(Number(d[id])||0),0);
 }
-function goalsDone(day){
- return data.exercises.length>0&&data.exercises.every(e=>count(day,e.id)>=target(e));
-}
 function doneGoals(day){
  return data.exercises.filter(e=>count(day,e.id)>=target(e)).length;
+}
+function requiredGoalCount(){
+ return Math.max(1,Math.min(data.exercises.length||1,Math.floor(Number(data.requiredGoals)||data.exercises.length||1)));
+}
+function goalsDone(day){
+ return data.exercises.length>0&&doneGoals(day)>=requiredGoalCount();
+}
+function dailyProgress(day){
+ let required=requiredGoalCount();
+ return Math.min(100,doneGoals(day)/required*100);
 }
 
 function status(day){
  let saved=data.dayStatus[day];
  if(saved==="rest"||saved==="missed")return saved;
- if(saved==="done")return "done";
  if(goalsDone(day))return "done";
+ if(saved==="done")return "partial";
  return dayTotal(day)>0?"partial":"none";
 }
 
@@ -736,12 +775,12 @@ function render(){
  renderProtein();
  renderWater();
  renderCreatine();
- renderGrandTotals();
 }
 
 function renderHeader(){
- let t=todayKey(),st=streakInfo(),total=dayTotal(t),goal=dayTarget();
- let pct=goal?Math.min(100,total/goal*100):0;
+ let t=todayKey(),st=streakInfo(),total=dayTotal(t);
+ let completed=doneGoals(t),required=requiredGoalCount();
+ let pct=dailyProgress(t);
 
  document.getElementById("todayLabel").textContent=
   new Date().toLocaleDateString("de-DE",{weekday:"short",day:"2-digit",month:"short"});
@@ -750,28 +789,37 @@ function renderHeader(){
  document.getElementById("bestStreak").textContent=st.best;
 
  document.getElementById("streakText").textContent=
-  goalsDone(t)?"Stark! Alle Ziele für heute geschafft.":
+  goalsDone(t)?"Stark! Dein Tagesziel ist geschafft.":
   st.current?"Deine Serie läuft – bleib dran!":"Starte heute deine Serie!";
 
  document.getElementById("dailyProgress").style.width=pct+"%";
  document.getElementById("dailyProgressText").textContent=Math.round(pct)+"%";
+ document.getElementById("overviewPercent").textContent=Math.round(pct)+"%";
  document.getElementById("todayTotal").textContent=total.toLocaleString("de-DE");
- document.getElementById("allTotal").textContent=allTotal().toLocaleString("de-DE");
- document.getElementById("goalCount").textContent=doneGoals(t)+"/"+data.exercises.length;
-}
+ document.getElementById("goalCount").textContent=completed+"/"+data.exercises.length;
 
-function renderGrandTotals(){
- let box=document.getElementById("exerciseGrandTotals");
- box.innerHTML="";
+ let progressBox=document.getElementById("dailyExerciseProgress");
+ progressBox.innerHTML="";
 
  data.exercises.forEach(ex=>{
-  let r=document.createElement("div");
-  r.className="history-row";
-  r.innerHTML=`<div class="history-date">${esc(ex.name)}</div><div class="history-total">${exerciseTotal(ex.id).toLocaleString("de-DE")}<small>Wiederholungen gesamt</small></div>`;
-  box.appendChild(r);
+  let n=count(t,ex.id),g=target(ex),ok=n>=g,p=Math.min(100,n/g*100);
+  let row=document.createElement("div");
+  row.className="daily-exercise";
+  row.innerHTML=`
+   <div class="daily-exercise-top">
+    <span class="daily-exercise-name">${esc(ex.name)} ${ok?"✓":""}</span>
+    <span class="daily-exercise-value">${n.toLocaleString("de-DE")} / ${g.toLocaleString("de-DE")}</span>
+   </div>
+   <div class="daily-exercise-track">
+    <div class="daily-exercise-fill ${ok?"done":""}" style="width:${p}%"></div>
+   </div>`;
+  progressBox.appendChild(row);
  });
 
- document.getElementById("grandTotalDisplay").textContent=allTotal().toLocaleString("de-DE");
+ document.getElementById("dailyOverviewNote").textContent=
+  goalsDone(t)
+   ?"✓ Alle benötigten Übungen sind vollständig geschafft."
+   :`${completed} von ${required} benötigten Übungen vollständig geschafft.`;
 }
 
 function renderProtein(){
@@ -829,6 +877,27 @@ function renderCreatine(){
  no.setAttribute("aria-pressed",String(!taken));
 }
 
+/* Einzelne Trainingskarte aktualisieren, ohne die ganze Seite neu aufzubauen */
+function updateExerciseCard(card,ex,n){
+ let g=target(ex),ok=n>=g,p=Math.min(100,n/g*100);
+
+ let number=card.querySelector(".exercise-number");
+ number.classList.toggle("done",ok);
+ number.classList.toggle("not-done",!ok);
+ number.innerHTML=`${n.toLocaleString("de-DE")} <span>/ ${g.toLocaleString("de-DE")}</span>`;
+
+ let bar=card.querySelector(".exercise-progress>div");
+ bar.style.width=p+"%";
+ bar.classList.toggle("done",ok);
+
+ let state=card.querySelector(".status");
+ state.classList.toggle("done",ok);
+ state.classList.toggle("open",!ok);
+ state.textContent=ok?"✓ Tagesziel erreicht":(g-n).toLocaleString("de-DE")+" noch offen";
+
+ card.querySelector(".exercise-total strong").textContent=exerciseTotal(ex.id).toLocaleString("de-DE");
+}
+
 function renderTraining(){
  document.getElementById("selectedDate").value=selectedDate;
 
@@ -853,6 +922,7 @@ function renderTraining(){
   let n=count(selectedDate,ex.id),g=target(ex),ok=n>=g,p=Math.min(100,n/g*100);
   let card=document.createElement("div");
   card.className="exercise-card";
+  card.dataset.exerciseId=ex.id;
 
   card.innerHTML=`
    <div class="exercise-head">
@@ -865,31 +935,38 @@ function renderTraining(){
    <div class="exercise-number-row">
     <div class="exercise-number ${ok?"done":"not-done"}">${n.toLocaleString("de-DE")} <span>/ ${g.toLocaleString("de-DE")}</span></div>
     <div class="counter-buttons">
-     <button class="counter-btn" data-a="minus">−</button>
-     <button class="counter-btn plus" data-a="plus">+</button>
+     <button type="button" class="counter-btn" data-a="minus">−</button>
+     <button type="button" class="counter-btn plus" data-a="plus">+</button>
     </div>
    </div>
    <div class="exercise-progress"><div class="${ok?"done":""}" style="width:${p}%"></div></div>
    <div class="exercise-footer">
     <div class="status ${ok?"done":"open"}">${ok?"✓ Tagesziel erreicht":(g-n).toLocaleString("de-DE")+" noch offen"}</div>
     <div class="small-actions">
-     <button class="small-btn" data-a="goal">Ziel ändern</button>
-     <button class="small-btn" data-a="edit">Bearbeiten</button>
-     <button class="small-btn" data-a="manual">Zahl</button>
+     <button type="button" class="small-btn" data-a="goal">Ziel ändern</button>
+     <button type="button" class="small-btn" data-a="edit">Bearbeiten</button>
+     <button type="button" class="small-btn" data-a="manual">Zahl</button>
     </div>
    </div>`;
 
-  card.querySelector('[data-a="plus"]').onclick=()=>{
-   setCount(selectedDate,ex.id,n+1);
-   updateDayStatus(selectedDate);
-   render();
-  };
+  let current=n;
 
-  card.querySelector('[data-a="minus"]').onclick=()=>{
-   setCount(selectedDate,ex.id,n-1);
+  function changeCount(amount){
+   current=Math.max(0,current+amount);
+   setCount(selectedDate,ex.id,current);
    updateDayStatus(selectedDate);
-   render();
-  };
+   updateExerciseCard(card,ex,current);
+
+   if(selectedDate===todayKey()){
+    renderHeader();
+   }
+   renderCalendar();
+   renderHistory();
+   renderStats();
+  }
+
+  card.querySelector('[data-a="plus"]').onclick=()=>changeCount(1);
+  card.querySelector('[data-a="minus"]').onclick=()=>changeCount(-1);
 
   card.querySelector('[data-a="goal"]').onclick=()=>{
    openModal("Tagesziel ändern",`
@@ -937,6 +1014,22 @@ function updateDayStatus(day){
  else if(data.dayStatus[day]==="partial"||data.dayStatus[day]==="done")delete data.dayStatus[day];
 
  save();
+}
+
+function renderGrandTotals(){
+ let totals=document.getElementById("exerciseTotals");
+ totals.innerHTML="";
+
+ data.exercises.forEach(ex=>{
+  let r=document.createElement("div");
+  r.className="history-row";
+  r.innerHTML=`
+   <div class="history-date">${esc(ex.name)}</div>
+   <div class="history-total">${exerciseTotal(ex.id).toLocaleString("de-DE")}<small>Wiederholungen gesamt</small></div>`;
+  totals.appendChild(r);
+ });
+
+ document.getElementById("grandTotalDisplay").textContent=allTotal().toLocaleString("de-DE");
 }
 
 function renderCalendar(){
@@ -1088,17 +1181,7 @@ function renderStats(){
   rec.appendChild(r);
  });
 
- let totals=document.getElementById("exerciseTotals");
- totals.innerHTML="";
-
- data.exercises.forEach(ex=>{
-  let r=document.createElement("div");
-  r.className="history-row";
-  r.innerHTML=`
-   <div class="history-date">${esc(ex.name)}</div>
-   <div class="history-total">${exerciseTotal(ex.id).toLocaleString("de-DE")}<small>Wiederholungen gesamt</small></div>`;
-  totals.appendChild(r);
- });
+ renderGrandTotals();
 
  let ms=[1000,5000,10000,25000,50000,100000];
  let mil=document.getElementById("milestones");
@@ -1144,7 +1227,7 @@ function renderBackupSettings(){
   w.style.marginTop="13px";
 
   w.innerHTML=`
-   <label class="field-label">${esc(ex.name)} – Tagesziel</label>
+   <label class="field-label">${esc(ex.name)} – Tagesziel für 100 %</label>
    <div style="display:flex;gap:8px">
     <input type="number" min="1" value="${target(ex)}">
     <button class="small-btn">Speichern</button>
@@ -1161,6 +1244,11 @@ function renderBackupSettings(){
   box.appendChild(w);
  });
 
+ document.getElementById("requiredGoalsInput").value=requiredGoalCount();
+ document.getElementById("requiredGoalsInput").max=data.exercises.length;
+ document.getElementById("requiredGoalsHint").textContent=
+  `Du hast ${data.exercises.length} Übungen eingerichtet. Aktuell müssen ${requiredGoalCount()} davon jeweils 100 % erreichen.`;
+
  document.getElementById("proteinGoalInput").value=data.proteinTarget;
  document.getElementById("waterGoalInput").value=data.waterTarget;
 }
@@ -1170,19 +1258,23 @@ function exerciseModal(ex=null){
 
  openModal(isNew?"Neue Übung":"Übung bearbeiten",`
   <label class="field-label">Name der Übung</label>
-  <input id="exName" maxlength="35" placeholder="z. B. Planks" value="${ex?esc(ex.name):""}">
-  <label class="field-label">Tagesziel</label>
+  <input id="exName" maxlength="35" placeholder="z. B. Klimmzüge" value="${ex?esc(ex.name):""}">
+  <label class="field-label">Tagesziel für 100 %</label>
   <input id="exTarget" type="number" min="1" value="${ex?target(ex):100}">
-  ${!isNew?'<button class="secondary-btn danger" id="deleteExercise">Übung entfernen</button>':""}
+  ${!isNew?'<button type="button" class="secondary-btn danger" id="deleteExercise">Übung entfernen</button>':""}
  `,()=>{
   let name=document.getElementById("exName").value.trim();
   let n=Math.floor(Number(document.getElementById("exTarget").value));
 
   if(!name||!n||n<1)return alert("Bitte Namen und gültiges Tagesziel eingeben.");
 
-  if(isNew)data.exercises.push({id:"ex_"+Date.now(),name,target:n});
-  else{ex.name=name;ex.target=n;}
+  if(isNew){
+   let oldLength=data.exercises.length;
+   data.exercises.push({id:"ex_"+Date.now(),name,target:n});
+   if(requiredGoalCount()===oldLength)data.requiredGoals=data.exercises.length;
+  }else{ex.name=name;ex.target=n;}
 
+  data.requiredGoals=Math.min(requiredGoalCount(),data.exercises.length);
   save();
   closeModal();
   render();
@@ -1194,6 +1286,7 @@ function exerciseModal(ex=null){
   if(!confirm("Übung und ihre bisherigen Zähler wirklich entfernen?"))return;
   data.exercises=data.exercises.filter(x=>x.id!==ex.id);
   Object.values(data.days).forEach(d=>delete d[ex.id]);
+  data.requiredGoals=Math.max(1,Math.min(data.requiredGoals,data.exercises.length||1));
   save();
   closeModal();
   render();
@@ -1354,6 +1447,21 @@ document.getElementById("saveWaterGoal").onclick=()=>{
  alert("Dein Wasser-Tagesziel wurde gespeichert.");
 };
 
+/* Einstellung: Anzahl benötigter Übungen */
+document.getElementById("saveRequiredGoals").onclick=()=>{
+ let n=Math.floor(Number(document.getElementById("requiredGoalsInput").value));
+
+ if(!Number.isFinite(n)||n<1||n>data.exercises.length){
+  return alert(`Bitte eine Zahl zwischen 1 und ${data.exercises.length} eingeben.`);
+ }
+
+ data.requiredGoals=n;
+ updateDayStatus(todayKey());
+ save();
+ render();
+ alert("Die Anzahl der benötigten Übungen wurde gespeichert.");
+};
+
 /* Kreatin */
 document.getElementById("creatineYes").onclick=()=>{
  data.creatineDays[todayKey()]=true;
@@ -1466,6 +1574,7 @@ document.getElementById("importFile").onchange=async e=>{
   data=x;
   data.dayStatus=data.dayStatus||{};
   data.reviewedThrough=data.reviewedThrough||todayKey();
+  data.requiredGoals=Math.max(1,Math.min(data.exercises.length||1,Math.floor(Number(data.requiredGoals)||data.exercises.length||1)));
   data.proteinTarget=Math.max(1,Number(data.proteinTarget)||150);
   data.proteinDays=data.proteinDays||{};
   data.waterTarget=Math.max(1,Number(data.waterTarget)||2000);
@@ -1530,6 +1639,7 @@ document.getElementById("resetBtn").onclick=()=>{
   dayStatus:{},
   reviewedThrough:todayKey(),
   bestStreak:0,
+  requiredGoals:3,
   proteinTarget:150,
   proteinDays:{},
   waterTarget:2000,
