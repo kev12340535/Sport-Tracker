@@ -50,11 +50,11 @@ h1{font-size:21px;margin:0;letter-spacing:-.5px}
 .protein-mini,.water-mini,.creatine-mini{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--panel);border:1px solid var(--border);border-radius:13px;padding:10px 12px;margin-bottom:8px}
 .protein-mini-label,.water-mini-label,.creatine-mini-label{font-size:11px;color:var(--muted)}
 .protein-mini-value{font-size:14px;font-weight:850;color:var(--orange);white-space:nowrap}
-.water-mini{border-color:#294c70}
-.water-mini-value{font-size:14px;font-weight:850;color:var(--water);white-space:nowrap}
 .protein-mini-track,.water-mini-track{height:5px;background:#293541;border-radius:10px;overflow:hidden;margin-top:6px}
 .protein-mini-fill{height:100%;width:0;background:var(--orange);border-radius:10px}
 .water-mini-fill{height:100%;width:0;background:var(--water);border-radius:10px}
+.water-mini{border-color:#294c70}
+.water-mini-value{font-size:14px;font-weight:850;color:var(--water);white-space:nowrap}
 .creatine-mini{border-color:#385b49;margin-bottom:12px}
 .creatine-choice{display:flex;gap:6px;flex-shrink:0}
 .creatine-choice button{min-width:55px;padding:7px 12px;border-radius:9px;border:1px solid var(--border);background:var(--panel2);color:var(--muted);font-size:12px;font-weight:800}
@@ -199,8 +199,6 @@ input:focus{border-color:var(--green)}
   <div class="stat"><div class="stat-label">Ziele heute</div><div class="stat-number" id="goalCount">0/3</div><div class="stat-sub">Übungen erledigt</div></div>
   <div class="stat"><div class="stat-label">Beste Serie</div><div class="stat-number" id="bestStreak">0</div><div class="stat-sub">Tage am Stück</div></div>
  </div>
- <button class="primary-btn" id="goTrainingBtn">＋ Training eintragen</button>
- <button class="secondary-btn" id="goNutritionBtn">🥗 Ernährung eintragen</button>
 </section>
 
 <section class="view" id="view-nutrition">
@@ -711,8 +709,6 @@ document.getElementById("nutritionNextDay").onclick=()=>{selectedDate=shift(sele
 document.getElementById("prevMonth").onclick=()=>{monthDate.setMonth(monthDate.getMonth()-1);renderCalendar()};
 document.getElementById("nextMonth").onclick=()=>{monthDate.setMonth(monthDate.getMonth()+1);renderCalendar()};
 document.querySelectorAll(".tab").forEach(b=>{b.onclick=()=>showTab(b.dataset.tab)});
-document.getElementById("goTrainingBtn").onclick=()=>showTab("training");
-document.getElementById("goNutritionBtn").onclick=()=>showTab("nutrition");
 
 /* Backup */
 function download(blob,name){
