@@ -32,8 +32,11 @@ h1{font-size:21px;margin:0;letter-spacing:-.5px}
 .streak small{font-size:12px;color:#b6d9c7;font-weight:600}
 .flame{font-size:27px}
 .hero-note{font-size:11px;color:#b6d9c7;margin-top:3px}
+.hero-totals{display:flex;justify-content:space-between;gap:12px;margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,.12);font-size:11px;color:#b6d9c7}
+.hero-totals strong{color:#fff;font-size:14px;margin-left:4px}
 .track{height:7px;background:rgba(255,255,255,.1);border-radius:20px;overflow:hidden;margin-top:10px}
-.fill{height:100%;width:0;background:var(--green);border-radius:20px;transition:width .2s}
+.fill{height:100%;width:0;background:var(--red);border-radius:20px;transition:width .2s}
+.fill.complete{background:var(--green)}
 .caption{display:flex;justify-content:space-between;color:#b6d9c7;font-size:10px;margin-top:6px}
 .daily-overview{background:var(--panel);border:1px solid var(--border);border-radius:15px;padding:13px;margin-bottom:11px}
 .daily-overview-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
@@ -183,6 +186,10 @@ input:focus{border-color:var(--green)}
 <section class="view active" id="view-start">
  <div class="hero">
   <div class="hero-top"><div><div class="hero-label">Deine aktuelle Serie</div><div class="streak"><span id="streakNumber">0</span> <small>Tage hintereinander</small></div><div class="hero-note" id="streakText"></div></div><div class="flame">🔥</div></div>
+  <div class="hero-totals">
+   <span>Heute geschafft: <strong id="topTodayTotal">0</strong></span>
+   <span>Insgesamt: <strong id="topAllTotal">0</strong></span>
+  </div>
   <div class="track"><div class="fill" id="dailyProgress"></div></div>
   <div class="caption"><span>Tagesfortschritt</span><span id="dailyProgressText">0 %</span></div>
  </div>
@@ -257,7 +264,7 @@ input:focus{border-color:var(--green)}
  <div class="section-title">Backup & Einstellungen</div><div class="section-subtitle">Hier kannst du deine Daten sichern, wiederherstellen und deine Tagesziele einstellen.</div>
  <div class="card"><strong style="font-size:14px">Datensicherung</strong><div class="notice">Sichere deine Daten regelmäßig als JSON-Datei. Damit kannst du deine Trainingsdaten später wiederherstellen oder auf ein anderes Gerät übertragen.</div><button class="primary-btn" id="exportBtn">⬇ Daten sichern (JSON)</button><button class="secondary-btn" id="importBtn">⬆ Daten wiederherstellen</button><input type="file" id="importFile" accept=".json,application/json" class="hidden"><button class="secondary-btn" id="csvBtn">Statistik als CSV exportieren</button></div>
  <div class="card"><strong style="font-size:14px">Deine Trainingsziele</strong><div class="notice">Lege für jede Übung fest, wie viele Wiederholungen du für 100 % schaffen möchtest. Ein Ziel von 0 macht die Übung freiwillig.</div><div id="goalSettings"></div></div>
- <div class="card"><strong style="font-size:14px">Wie viele Übungen zählen für 100 %?</strong><div class="notice">Jede erforderliche Übung muss ihr eigenes Tagesziel erreichen. Übungen mit Tagesziel 0 sind freiwillig und zählen nicht mit.</div><label class="field-label">Benötigte abgeschlossene Übungen</label><div style="display:flex;gap:8px;align-items:center"><input type="number" id="requiredGoalsInput" min="0" step="1"><button class="small-btn" id="saveRequiredGoals">Speichern</button></div><div class="notice" id="requiredGoalsHint"></div></div>
+ <div class="card"><strong style="font-size:14px">Wie viele Übungen zählen für 100 %?</strong><div class="notice">Für 100 % müssen alle erforderlichen Übungen ihr eigenes Tagesziel erreichen. Übungen mit Tagesziel 0 sind freiwillig und zählen nicht mit.</div><label class="field-label">Erledigte Pflichtübungen</label><div class="notice" id="requiredGoalsHint"></div></div>
  <div class="card"><strong style="font-size:14px">Eiweiß-Tagesziel</strong><div class="notice">Hier legst du fest, wie viel Eiweiß du täglich zu dir nehmen möchtest.</div><label class="field-label">Mein Eiweißziel in Gramm</label><div style="display:flex;gap:8px"><input type="number" id="proteinGoalInput" min="1" step="1" placeholder="150"><button class="small-btn" id="saveProteinGoal">Speichern</button></div></div>
  <div class="card"><strong style="font-size:14px">Wasser-Tagesziel</strong><div class="notice">Lege fest, wie viel Wasser du täglich trinken möchtest.</div><label class="field-label">Mein Wasserziel in Millilitern</label><div style="display:flex;gap:8px"><input type="number" id="waterGoalInput" min="1" step="50" placeholder="2000"><button class="small-btn" id="saveWaterGoal">Speichern</button></div></div>
  <div class="card"><strong style="font-size:14px">Speicherung</strong><div class="notice">Deine Daten werden lokal auf diesem Gerät gespeichert. Bei einem Gerätewechsel oder beim Löschen der Browserdaten benötigst du eine Sicherung.</div><button class="secondary-btn danger" id="resetBtn">Alle Trainingsdaten löschen</button></div>
@@ -326,25 +333,27 @@ function proteinCount(day){return Math.max(0,Number(data.proteinDays[day])||0)}
 function waterCount(day){return Math.max(0,Number(data.waterDays[day])||0)}
 function creatineTaken(day){return data.creatineDays[day]===true}
 function dayTotal(day){return data.exercises.reduce((s,e)=>s+count(day,e.id),0)}
-function dayTarget(){return data.exercises.reduce((s,e)=>s+target(e),0)}
+function dayTarget(){return requiredExercises().reduce((s,e)=>s+target(e),0)}
 function allTotal(){return Object.values(data.days).reduce((s,d)=>s+Object.values(d).reduce((a,v)=>a+(Number(v)||0),0),0)}
 function exerciseTotal(id){return Object.values(data.days).reduce((s,d)=>s+(Number(d[id])||0),0)}
 function requiredExercises(){return data.exercises.filter(e=>target(e)>0)}
 function doneGoals(day){return requiredExercises().filter(e=>count(day,e.id)>=target(e)).length}
-function requiredGoalCount(){
- let eligible=requiredExercises().length;
- if(!eligible)return 0;
- let n=Math.floor(Number(data.requiredGoals));
- if(!Number.isFinite(n))n=eligible;
- return Math.max(0,Math.min(eligible,n));
-}
+function requiredGoalCount(){return requiredExercises().length}
+
+/* Alle Pflichtübungen müssen vollständig erledigt sein. */
 function goalsDone(day){
- let required=requiredGoalCount();
- return required>0&&doneGoals(day)>=required;
+ let required=requiredExercises();
+ return required.length>0&&required.every(e=>count(day,e.id)>=target(e));
 }
+
+/* Fortschritt anhand der tatsächlich erreichten Pflicht-Wiederholungen.
+   Pro Übung werden höchstens die Wiederholungen bis zum jeweiligen Ziel angerechnet. */
 function dailyProgress(day){
- let required=requiredGoalCount();
- return required?Math.min(100,doneGoals(day)/required*100):0;
+ let exercises=requiredExercises();
+ let totalTarget=exercises.reduce((s,e)=>s+target(e),0);
+ if(totalTarget<=0)return 0;
+ let completed=exercises.reduce((s,e)=>s+Math.min(count(day,e.id),target(e)),0);
+ return Math.min(100,completed/totalTarget*100);
 }
 function status(day){
  let saved=data.dayStatus[day];
@@ -396,12 +405,19 @@ function renderHeader(){
  document.getElementById("todayLabel").textContent=new Date().toLocaleDateString("de-DE",{weekday:"short",day:"2-digit",month:"short"});
  document.getElementById("streakNumber").textContent=st.current;
  document.getElementById("bestStreak").textContent=st.best;
- document.getElementById("streakText").textContent=goalsDone(t)?"Stark! Dein Tagesziel ist geschafft.":st.current?"Deine Serie läuft – bleib dran!":required===0?"Lege ein Tagesziel fest, um eine Serie zu starten.":"Starte heute deine Serie!";
- document.getElementById("dailyProgress").style.width=pct+"%";
+ document.getElementById("streakText").textContent=goalsDone(t)?"Stark! Alle Tagesziele sind geschafft.":st.current?"Deine Serie läuft – bleib dran!":required===0?"Lege ein Tagesziel fest, um eine Serie zu starten.":"Starte heute deine Serie!";
+
+ let progressBar=document.getElementById("dailyProgress");
+ progressBar.style.width=pct+"%";
+ progressBar.classList.toggle("complete",pct>=100);
+
  document.getElementById("dailyProgressText").textContent=Math.round(pct)+"%";
  document.getElementById("overviewPercent").textContent=Math.round(pct)+"%";
  document.getElementById("todayTotal").textContent=total.toLocaleString("de-DE");
+ document.getElementById("topTodayTotal").textContent=total.toLocaleString("de-DE");
+ document.getElementById("topAllTotal").textContent=allTotal().toLocaleString("de-DE");
  document.getElementById("goalCount").textContent=completed+"/"+required;
+
  let box=document.getElementById("dailyExerciseProgress");box.innerHTML="";
  data.exercises.forEach(ex=>{
   let n=count(t,ex.id),g=target(ex),optional=g===0,ok=!optional&&n>=g,p=optional?0:Math.min(100,n/g*100);
@@ -411,7 +427,7 @@ function renderHeader(){
  });
  document.getElementById("dailyOverviewNote").textContent=required===0
   ?"Es gibt aktuell keine Pflichtübungen. Lege bei mindestens einer Übung ein Tagesziel über 0 fest, um eine Serie zu starten."
-  :goalsDone(t)?"✓ Die benötigte Anzahl an Übungen ist vollständig geschafft.":`${completed} von ${required} benötigten Übungen vollständig geschafft.`;
+  :goalsDone(t)?"✓ Alle Pflichtübungen sind vollständig geschafft.":`${completed} von ${required} Pflichtübungen vollständig geschafft. Insgesamt ${dayTotal(t).toLocaleString("de-DE")} Wiederholungen von ${dayTarget().toLocaleString("de-DE")} Tagesziel-Wiederholungen.`;
 }
 function renderProtein(){
  let today=proteinCount(todayKey()),goal=data.proteinTarget,pct=Math.min(100,today/goal*100);
@@ -466,7 +482,13 @@ function renderTraining(){
   let b=document.createElement("div");b.className="card";
   b.innerHTML='<strong style="color:var(--blue)">☁ Ruhetag</strong><div class="notice">Dieser Tag ist als Ruhetag markiert. Du kannst die Markierung jederzeit ändern.</div><button class="secondary-btn" id="undoRest">Ruhetag aufheben</button>';
   list.appendChild(b);
-  b.querySelector("button").onclick=()=>{delete data.dayStatus[selectedDate];save();render()};
+  b.querySelector("button").onclick=()=>{
+   let day=selectedDate;
+   delete data.dayStatus[day];
+   updateDayStatus(day);
+   save();
+   render();
+  };
  }
  data.exercises.forEach(ex=>{
   let n=count(selectedDate,ex.id),g=target(ex),optional=g===0,ok=!optional&&n>=g,p=optional?0:Math.min(100,n/g*100);
@@ -489,7 +511,7 @@ function renderTraining(){
    openModal("Tagesziel ändern",`<div class="notice">${esc(ex.name)}</div><label class="field-label">Neues Tagesziel (0 = freiwillig)</label><input id="newGoalValue" type="number" min="0" step="1" value="${g}">`,()=>{
     let value=Number(document.getElementById("newGoalValue").value);
     if(!Number.isFinite(value)||value<0||!Number.isInteger(value))return alert("Bitte eine gültige Zahl ab 0 eingeben.");
-    ex.target=value;data.requiredGoals=Math.min(requiredGoalCount(),requiredExercises().length);
+    ex.target=value;
     updateDayStatus(selectedDate);save();closeModal();render();
    });
   };
@@ -527,7 +549,6 @@ function renderCalendar(){
  let offset=(first.getDay()+6)%7;for(let i=0;i<offset;i++){let blank=document.createElement("div");el.appendChild(blank)}
  for(let d=1;d<=last.getDate();d++){
   let key=dateKey(new Date(y,m,d)),s=status(key),v=document.createElement("button");v.className="cal-day";
-  /* Ein abgeschlossener Tag bleibt grün. Zusatzwiederholungen färben ihn nicht gelb. */
   if(s==="done")v.classList.add("done");
   if(s==="rest")v.classList.add("rest");
   if(s==="missed"||s==="partial")v.classList.add("missed");
@@ -546,9 +567,12 @@ function renderHistory(){
  let max=Math.max(1,...week.map(x=>x.total),...week.map(x=>x.target));
  week.forEach(x=>{let c=document.createElement("div");c.className="chart-column";c.innerHTML=`<div class="chart-value">${x.total||""}</div><div class="chart-bar ${x.total>x.target?"over":""}" style="height:${Math.max(3,x.total/max*95)}px"></div><div class="chart-label">${fmt(x.key,{weekday:"short"}).replace(".","")}</div>`;chart.appendChild(c)});
  let h=document.getElementById("historyList");h.innerHTML="";
- let allKeys=[...new Set([...dates,...Object.keys(data.dayStatus)])].sort((a,b)=>b.localeCompare(a));
- if(!allKeys.length){h.innerHTML='<div class="empty">Noch keine Trainingstage vorhanden.</div>';return}
- allKeys.slice(0,40).forEach(k=>{
+ let cutoff=shift(todayKey(),-13);
+ let allKeys=[...new Set([...dates,...Object.keys(data.dayStatus)])]
+  .filter(k=>k>=cutoff&&k<=todayKey())
+  .sort((a,b)=>b.localeCompare(a));
+ if(!allKeys.length){h.innerHTML='<div class="empty">Noch keine Trainingstage in den letzten 14 Tagen vorhanden.</div>';return}
+ allKeys.forEach(k=>{
   let s=status(k),label=s==="done"?"✓ Ziele geschafft":s==="rest"?"☁ Ruhetag":s==="missed"?"✕ Verpasst":s==="partial"?"Teilweise":"Noch offen";
   let r=document.createElement("div");r.className="history-row";
   r.innerHTML=`<div><div class="history-date">${fmt(k)}</div><div class="history-detail">${label}</div></div><div class="history-total">${dayTotal(k).toLocaleString("de-DE")}<small>Wiederholungen</small></div>`;
@@ -584,16 +608,14 @@ function renderBackupSettings(){
   w.querySelector("button").onclick=()=>{
    let raw=w.querySelector("input").value,n=Number(raw);
    if(raw.trim()===""||!Number.isFinite(n)||n<0||!Number.isInteger(n))return alert("Bitte eine gültige Zielzahl ab 0 eingeben.");
-   ex.target=n;data.requiredGoals=Math.min(requiredGoalCount(),requiredExercises().length);
+   ex.target=n;
    Object.keys(data.days).forEach(k=>updateDayStatus(k));
    save();render();
   };
   box.appendChild(w);
  });
  let required=requiredGoalCount(),eligible=requiredExercises().length;
- document.getElementById("requiredGoalsInput").value=required;
- document.getElementById("requiredGoalsInput").max=eligible;
- document.getElementById("requiredGoalsHint").textContent=`${eligible} Übungen haben ein Tagesziel über 0. Aktuell müssen ${required} davon jeweils 100 % erreichen.`;
+ document.getElementById("requiredGoalsHint").textContent=`${eligible} Übungen haben ein Tagesziel über 0. Für 100 % müssen alle ${required} Pflichtübungen vollständig erledigt sein.`;
  document.getElementById("proteinGoalInput").value=data.proteinTarget;
  document.getElementById("waterGoalInput").value=data.waterTarget;
 }
@@ -603,11 +625,8 @@ function exerciseModal(ex=null){
   let name=document.getElementById("exName").value.trim(),raw=document.getElementById("exTarget").value,n=Number(raw);
   if(!name||raw.trim()===""||!Number.isFinite(n)||n<0||!Number.isInteger(n))return alert("Bitte Namen und ein gültiges Tagesziel ab 0 eingeben.");
   if(isNew){
-   let oldRequired=requiredGoalCount(),oldEligible=requiredExercises().length,wasAll=oldRequired===oldEligible;
    data.exercises.push({id:"ex_"+Date.now(),name,target:n});
-   if(n>0&&wasAll)data.requiredGoals=requiredExercises().length;
   }else{ex.name=name;ex.target=n}
-  data.requiredGoals=Math.min(requiredGoalCount(),requiredExercises().length);
   Object.keys(data.days).forEach(k=>updateDayStatus(k));
   save();closeModal();render();
  });
@@ -616,7 +635,6 @@ function exerciseModal(ex=null){
   if(!confirm("Übung und ihre bisherigen Zähler wirklich entfernen?"))return;
   data.exercises=data.exercises.filter(x=>x.id!==ex.id);
   Object.values(data.days).forEach(d=>delete d[ex.id]);
-  data.requiredGoals=Math.min(requiredGoalCount(),requiredExercises().length);
   save();closeModal();render();
  };
 }
@@ -675,20 +693,6 @@ document.getElementById("saveWaterGoal").onclick=()=>{
  let n=Math.floor(Number(document.getElementById("waterGoalInput").value));
  if(!Number.isFinite(n)||n<1)return alert("Bitte ein gültiges Wasserziel eingeben.");
  data.waterTarget=n;save();render();alert("Dein Wasser-Tagesziel wurde gespeichert.");
-};
-
-/* Einstellung: Anzahl benötigter Übungen */
-document.getElementById("saveRequiredGoals").onclick=()=>{
- let raw=document.getElementById("requiredGoalsInput").value,n=Number(raw),max=requiredExercises().length;
- if(raw.trim()===""||!Number.isFinite(n)||!Number.isInteger(n)||n<0||n>max)return alert(`Bitte eine Zahl zwischen 0 und ${max} eingeben.`);
- data.requiredGoals=n;
- Object.keys(data.days).forEach(k=>{
-  if(data.dayStatus[k]==="rest"||data.dayStatus[k]==="missed")return;
-  if(goalsDone(k))data.dayStatus[k]="done";
-  else if(dayTotal(k)>0)data.dayStatus[k]="partial";
-  else if(data.dayStatus[k]==="done"||data.dayStatus[k]==="partial")delete data.dayStatus[k];
- });
- save();render();alert("Die Anzahl der benötigten Übungen wurde gespeichert.");
 };
 
 /* Kreatin */
