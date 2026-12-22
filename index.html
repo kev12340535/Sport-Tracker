@@ -355,13 +355,24 @@ function dailyProgress(day){
  let completed=exercises.reduce((s,e)=>s+Math.min(count(day,e.id),target(e)),0);
  return Math.min(100,completed/totalTarget*100);
 }
+
+/* WICHTIG:
+   Ein bereits gespeicherter erfolgreicher Tag bleibt erfolgreich.
+   Änderungen an der aktuellen Übungsliste oder an Tageszielen
+   stufen vergangene abgeschlossene Tage nicht mehr zurück. */
 function status(day){
  let saved=data.dayStatus[day];
+
  if(saved==="rest"||saved==="missed")return saved;
+
+ // Bereits abgeschlossene Tage dauerhaft als geschafft behandeln.
+ if(saved==="done")return "done";
+
  if(goalsDone(day))return "done";
- if(saved==="done")return "partial";
+
  return dayTotal(day)>0?"partial":"none";
 }
+
 function recordedDays(){return Object.keys(data.days).filter(k=>dayTotal(k)>0)}
 function streakInfo(){
  let keys=Object.keys(data.dayStatus).concat(recordedDays());
@@ -512,6 +523,7 @@ function renderTraining(){
     let value=Number(document.getElementById("newGoalValue").value);
     if(!Number.isFinite(value)||value<0||!Number.isInteger(value))return alert("Bitte eine gültige Zahl ab 0 eingeben.");
     ex.target=value;
+    // Nur den aktuell ausgewählten Tag neu bewerten.
     updateDayStatus(selectedDate);save();closeModal();render();
    });
   };
@@ -609,8 +621,10 @@ function renderBackupSettings(){
    let raw=w.querySelector("input").value,n=Number(raw);
    if(raw.trim()===""||!Number.isFinite(n)||n<0||!Number.isInteger(n))return alert("Bitte eine gültige Zielzahl ab 0 eingeben.");
    ex.target=n;
-   Object.keys(data.days).forEach(k=>updateDayStatus(k));
-   save();render();
+
+   // Keine rückwirkende Neubewertung vergangener Trainingstage.
+   save();
+   render();
   };
   box.appendChild(w);
  });
@@ -624,17 +638,25 @@ function exerciseModal(ex=null){
  openModal(isNew?"Neue Übung":"Übung bearbeiten",`<label class="field-label">Name der Übung</label><input id="exName" maxlength="35" placeholder="z. B. Klimmzüge" value="${ex?esc(ex.name):""}"><label class="field-label">Tagesziel für 100 % (0 = freiwillig)</label><input id="exTarget" type="number" min="0" step="1" value="${ex?target(ex):100}">${!isNew?'<button type="button" class="secondary-btn danger" id="deleteExercise">Übung entfernen</button>':""}`,()=>{
   let name=document.getElementById("exName").value.trim(),raw=document.getElementById("exTarget").value,n=Number(raw);
   if(!name||raw.trim()===""||!Number.isFinite(n)||n<0||!Number.isInteger(n))return alert("Bitte Namen und ein gültiges Tagesziel ab 0 eingeben.");
+
   if(isNew){
    data.exercises.push({id:"ex_"+Date.now(),name,target:n});
-  }else{ex.name=name;ex.target=n}
-  Object.keys(data.days).forEach(k=>updateDayStatus(k));
-  save();closeModal();render();
+  }else{
+   ex.name=name;
+   ex.target=n;
+  }
+
+  // Wichtig: Frühere abgeschlossene Tage werden nicht neu berechnet.
+  save();
+  closeModal();
+  render();
  });
  let del=document.getElementById("deleteExercise");
  if(del)del.onclick=()=>{
   if(!confirm("Übung und ihre bisherigen Zähler wirklich entfernen?"))return;
   data.exercises=data.exercises.filter(x=>x.id!==ex.id);
   Object.values(data.days).forEach(d=>delete d[ex.id]);
+  // Die gespeicherten Tagesabschlüsse und damit die Serie bleiben erhalten.
   save();closeModal();render();
  };
 }
